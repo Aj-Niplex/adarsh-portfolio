@@ -301,6 +301,14 @@ button { font: inherit; color: inherit; }
 .chat-send { width: 40px; border: 0; border-radius: var(--radius); background: var(--accent); color: var(--on-accent); cursor: pointer; display: grid; place-items: center; }
 .chat-send:disabled { opacity: 0.5; cursor: not-allowed; }
 .chat-send.is-stop { background: var(--surface-2, var(--border)); color: var(--text); border: 1px solid var(--border); }
+.chat-mic { width: 38px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--muted); cursor: pointer; display: grid; place-items: center; flex: none; transition: border-color .15s, color .15s, background .15s; }
+.chat-mic:hover:not(:disabled) { border-color: var(--accent); color: var(--text); }
+.chat-mic.is-listening { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.chat-mic:disabled { opacity: 0.5; cursor: not-allowed; }
+.chat-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chat-action-btn { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); color: var(--muted); font-size: 0.75rem; cursor: pointer; transition: border-color .15s, color .15s; }
+.chat-action-btn:hover { border-color: var(--accent); color: var(--text); }
+.chat-action-btn.is-active { border-color: var(--accent); color: var(--accent-text); }
 .chat-endnote { margin: 8px 0 0; color: var(--muted); font-size: 0.78rem; }
 .chat-offline { margin: 0; padding: 8px 14px; border-top: 1px solid var(--border); background: var(--surface-2, rgba(255, 180, 0, 0.12)); color: var(--text); font-size: 0.8rem; }
 .chat-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 6px 14px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.76rem; }
