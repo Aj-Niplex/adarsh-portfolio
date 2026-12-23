@@ -31,10 +31,10 @@ export const NAV = [
 export const HEADLINE = "I build AI agents and MCP servers.";
 
 export const LEDE =
-  "I'm Adarsh Jaiswal, also known as AJ NiPlex. NiPlex-Harness runs a personal AI agent from Discord or Telegram, with 61 tools and approval buttons for anything risky. NiPlex-MCP puts 73 tools behind one Model Context Protocol connection.";
+  "I'm Adarsh Jaiswal, also known as AJ NiPlex. NiPlex-Harness runs a personal AI agent from Discord or Telegram, with 61 tools and approval buttons for anything risky. NiPlex-MCP puts 73 tools behind one Model Context Protocol connection. NiPlex Play is an AMOLED-first, study-focused YouTube web client with a BYOK AI tutor.";
 
 export const META_DESCRIPTION =
-  "Adarsh Jaiswal (AJ NiPlex) builds AI agent systems and Model Context Protocol (MCP) servers: NiPlex-Harness, NiPlex-MCP, ThreadForge-MCP and Rei-kun-Bot.";
+  "Adarsh Jaiswal (AJ NiPlex) builds AI agent systems, Model Context Protocol (MCP) servers and study-first web apps: NiPlex-Harness, NiPlex-MCP, NiPlex Play, ThreadForge-MCP and Rei-kun-Bot.";
 
 export const SERVICES = [
   {
@@ -57,7 +57,7 @@ export const FACTS: { label: string; value: string }[] = [
   { label: "Brand", value: "NiPlex" },
   { label: "Based in", value: "India" },
   { label: "Focus", value: "AI agent systems, MCP servers, Discord and Telegram agents" },
-  { label: "Main products", value: "NiPlex-Harness (also called Kaizen Manas), NiPlex-MCP" },
+  { label: "Main products", value: "NiPlex-Harness (also called Kaizen Manas), NiPlex-MCP, NiPlex Play" },
   { label: "Also built", value: "ThreadForge-MCP, Rei-kun-Bot, Niplex Research AI (Obsidian plugin)" },
   { label: "Working style", value: "Backend and agents first, mobile-first, explicit approvals" }
 ];

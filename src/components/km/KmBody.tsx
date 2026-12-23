@@ -99,7 +99,7 @@ function TableBlock({ head, rows }: { head: string[]; rows: string[][] }) {
   );
 }
 
-export function KmBody({ blocks }: { blocks: Block[] }) {
+export function KmBody({ blocks, base = KM_BASE }: { blocks: Block[]; base?: string }) {
   return (
     <>
       {blocks.map((b, i) => {
@@ -146,7 +146,7 @@ export function KmBody({ blocks }: { blocks: Block[] }) {
                         <span className="km-refs">
                           {s.refs.map((r) => {
                             const [t, p] = r.split("|");
-                            return <KmLink key={p} href={KM_BASE + "/" + p}>{t}</KmLink>;
+                            return <KmLink key={p} href={base + "/" + p}>{t}</KmLink>;
                           })}
                         </span>
                       )}
@@ -174,7 +174,7 @@ export function KmBody({ blocks }: { blocks: Block[] }) {
             return (
               <div className="km-cards" key={i}>
                 {b.items.map((c) => (
-                  <KmLink key={c.path} href={KM_BASE + "/" + c.path} className="km-card">
+                  <KmLink key={c.path} href={base + "/" + c.path} className="km-card">
                     <b>{c.title}</b>
                     <span>{c.summary}</span>
                   </KmLink>
@@ -182,7 +182,6 @@ export function KmBody({ blocks }: { blocks: Block[] }) {
               </div>
             );
           case "entries": {
-            // Entry titles are H3 under a section heading; on a page with no section heading above them they are H2, so the levels never skip.
             const underHeading = blocks.slice(0, i).some((x) => x.t === "h" || (x.t === "md" && /^##\s/m.test(x.text)));
             const Title = underHeading ? "h3" : "h2";
             return (
@@ -201,7 +200,7 @@ export function KmBody({ blocks }: { blocks: Block[] }) {
             return (
               <p key={i} className="km-reflinks">
                 <span>{b.label}:</span>
-                {b.items.map((l) => <KmLink key={l.path} href={KM_BASE + "/" + l.path}>{l.title}</KmLink>)}
+                {b.items.map((l) => <KmLink key={l.path} href={base + "/" + l.path}>{l.title}</KmLink>)}
               </p>
             );
           default:

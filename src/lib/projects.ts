@@ -24,10 +24,11 @@ export type Project = {
   share?: { src: string; width: number; height: number; alt: string };
   appCategory: string;
   repo?: string;
+  license?: string;
 };
 
 export const TIERS: Record<Tier, { title: string; blurb: string }> = {
-  core: { title: "Core", blurb: "The two systems everything else connects to." },
+  core: { title: "Core", blurb: "The main systems and apps everything else connects to." },
   tools: { title: "Public tools", blurb: "Working open-source projects built on the same ideas." },
   side: { title: "Side projects", blurb: "Smaller, personal or documentation projects." }
 };
@@ -197,6 +198,94 @@ export const projects: Project[] = [
     ],
     links: [{ label: "ThreadForge-MCP (the public chat server it proxies)", href: "https://github.com/Aj-Niplex/ThreadForge-MCP" }],
     appCategory: "DeveloperApplication"
+  },
+  {
+    slug: "niplex-play",
+    name: "NiPlex Play",
+    tier: "core",
+    visibility: "public",
+    status: "Live · Source-Available",
+    tagline: "An AMOLED-first, ad-free YouTube web client built for focused study.",
+    summary:
+      "A mobile-first Next.js 14 PWA that strips out ads and Shorts clutter, adds RVX Extended playback controls, bundles an optional bring-your-own-key AI tutor (Ishani) with WatchGuard secret scanning, and rewards active learning through a non-monetary Lux economy. Works out of the box in zero-key Guest Mode with optional Supabase cloud profiles. Source-available for free personal self-hosting, not MIT or open-source.",
+    tags: ["Next.js 14", "TypeScript", "AMOLED PWA", "BYOK AI", "Source-Available"],
+    stats: [
+      { label: "Zero-key mode", value: "Guest local, zero 401s" },
+      { label: "Ishani tools", value: "6 on-demand categories" },
+      { label: "Marketplace", value: "31 perks, 12 themes" },
+      { label: "License", value: "Source-Available v1.0" }
+    ],
+    groups: [
+      {
+        title: "AMOLED interface & RVX controls",
+        items: [
+          "Pure #000000 AMOLED canvas with #0B0B0E and #0D0D11 surfaces, mobile-first 5-slot bottom navigation and native App Font (Roboto, Inter, System, Serif, Mono) plus Text Size (85%–125%) controls.",
+          "Ad-Free Shield locked ON, SponsorBlock auto-skip, Return YouTube Dislike counts, Ambient Mode, Floating MiniPlayer, sticky mobile /watch player and Shorts/keyword/view filters.",
+          "Study tools built into playback: A/B Loop, Study Speed Bar, Pomodoro focus blocks, audio-only mode and Android Open in YouTube handoff (defaults to app.rvx.android.youtube with a gated package override)."
+        ]
+      },
+      {
+        title: "Ishani AI & WatchGuard",
+        items: [
+          "Bring your own Google Gemini API key or OpenAI-compatible gateway. Keys stay in browser localStorage and route through a stateless /api/ai/proxy that never stores or logs them.",
+          "WatchGuard scans prompts and tool arguments for leaked keys or tokens before anything leaves the browser.",
+          "On-demand client tools across 6 categories (docs, settings, lux, video, library, nav) with up to 3 tool rounds, Tool Trace pills and explicit user-confirmed action cards — never auto-spending Lux or auto-switching professions.",
+          "Rich Markdown with source citations, copyable tables, Mermaid and sanitized SVG diagrams with 50%–400% pinch/pan/zoom/fullscreen, and plain-text TTS with offline Device Voice fallback."
+        ]
+      },
+      {
+        title: "Lux learning economy & Weekly Inspection",
+        items: [
+          "Zero real money and zero pay-to-win. Hard-mode student caps (18 Lux/day passive, 150 Lux/day active) reward AI and zero-key quizzes, flashcards, concept maps, study notes and Pomodoro blocks over passive binge-watching.",
+          "14-day rolling FIFO lot expiry drains soonest-expiring lots first when spending while Rank (Curious to Archon) never drops. All weekly cycles reset Sunday 00:00 IST.",
+          "Weekly Clean-History Inspection checks dual 80% History Quality and 80% Lesson Completion thresholds (excluding music) for Scholar Pass (+80), Honors (+150) and Valedictorian (+250) bonuses.",
+          "31-perk Marketplace with 12 AMOLED themes, utility passes, identity badges, 8 Trophy Case badges, Daily Trio, Weekend Study Sprint and Quiz-Gated Scholar Capsule."
+        ]
+      }
+    ],
+    stepsTitle: "How a session works",
+    steps: [
+      { title: "Open", body: "Start straight in zero-key Guest Mode with no login, or sign in to a Supabase-backed multi-profile setup." },
+      { title: "Watch", body: "Stream public YouTube media via youtubei.js (with Piped/Invidious fallback), SponsorBlock skips and study playback controls." },
+      { title: "Ask Ishani", body: "Optional BYOK assistant answers questions on the active video, draws zoomable diagrams or runs guarded client tools." },
+      { title: "Prove recall", body: "Complete quizzes, flashcards, notes or Pomodoro blocks to earn Lux and pass the Sunday 00:00 IST Weekly Inspection." },
+      { title: "Customise", body: "Spend expiring Lux lots in the 31-perk Marketplace on AMOLED themes, utility passes and badges." }
+    ],
+    setup: [
+      "Clone https://github.com/Aj-Niplex/niplex-play and run npm install then npm run dev (opens on http://localhost:2112).",
+      "No API keys or database are needed for Guest Mode and offline self-check quizzes.",
+      "Optional: add a Gemini or OpenAI-compatible key in Settings for Ishani, or NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY for cloud profiles."
+    ],
+    reference: {
+      title: "Key routes",
+      rows: [
+        { name: "/", purpose: "Filtered home feed with Load More pagination and optional AI Feed / Decision Model pills." },
+        { name: "/watch?v=<id>", purpose: "Sticky AMOLED player, SponsorBlock, RYD, A/B Loop, Pomodoro and video-aware Ishani." },
+        { name: "/ishani", purpose: "Full-screen Ishani AI hub with Tool Trace pills, zoomable diagrams and TTS." },
+        { name: "/rewards", purpose: "Lux balance, 14-day FIFO expiry schedule, Rank ladder, Weekly Inspection and 31-perk Marketplace." },
+        { name: "/library", purpose: "Watch history, subscriptions, playlists and study notes." },
+        { name: "/settings", purpose: "Appearance (fonts, scale, Festive Mode), RVX controls, BYOK keys and Profession guardrails." },
+        { name: "/docs", purpose: "In-app documentation hub." },
+        { name: "/selfhost/terms", purpose: "Source-Available Non-Commercial & Personal Self-Hosting License (v1.0)." }
+      ]
+    },
+    boundaries: [
+      "Source-available under the Non-Commercial & Personal Self-Hosting License (v1.0), not open-source or MIT. Public, shared or commercial hosting requires written permission.",
+      "Plays public YouTube media through youtubei.js and public fallbacks; it does not host or re-encode videos.",
+      "AI features are strictly bring-your-own-key; no shared server API key is included.",
+      "Lux is a non-monetary study currency with zero cash value and no real-money purchases.",
+      "Upstream changes in YouTube, Piped, Invidious, SponsorBlock or Return YouTube Dislike can affect metadata or playback until updated."
+    ],
+    links: [
+      { label: "Live app", href: "https://niplex-play.vercel.app" },
+      { label: "Public source on GitHub", href: "https://github.com/Aj-Niplex/niplex-play" },
+      { label: "In-app docs", href: "https://niplex-play.vercel.app/docs" },
+      { label: "Self-hosting license & terms", href: "https://niplex-play.vercel.app/selfhost/terms" }
+    ],
+    logo: { src: "/logos/niplex-play.svg", alt: "NiPlex Play brushed-metal N monogram with play triangle on pure black", plain: true },
+    appCategory: "MultimediaApplication",
+    repo: "https://github.com/Aj-Niplex/niplex-play",
+    license: "https://niplex-play.vercel.app/selfhost/terms"
   },
   {
     slug: "threadforge-mcp",

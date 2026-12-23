@@ -1,0 +1,227 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <!-- 1. Left Vertical Pillar: luminous bright upper-mid, moody gunmetal charcoal bottom -->
+    <linearGradient id="metal-left" x1="128" y1="160" x2="173" y2="384" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E4E8EC"/>
+      <stop offset="22%" stop-color="#CFD4D9"/>
+      <stop offset="48%" stop-color="#9CA0A6"/>
+      <stop offset="76%" stop-color="#60646A"/>
+      <stop offset="100%" stop-color="#4A4E54"/>
+    </linearGradient>
+
+    <!-- Left Pillar Vertical-Fading Cross Sheen -->
+    <linearGradient id="metal-left-sheen" x1="128" y1="210" x2="173" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="35%" stop-color="#FFFFFF" stop-opacity="0.04"/>
+      <stop offset="75%" stop-color="#000000" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+    </linearGradient>
+
+    <!-- 2. Right Vertical Pillar: cooler steel top brightening cleanly toward bottom -->
+    <linearGradient id="metal-right" x1="338" y1="128" x2="384" y2="352" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8A8E94"/>
+      <stop offset="28%" stop-color="#9DA1A7"/>
+      <stop offset="62%" stop-color="#BEC2C8"/>
+      <stop offset="88%" stop-color="#D2D6DC"/>
+      <stop offset="100%" stop-color="#AEB2B8"/>
+    </linearGradient>
+
+    <linearGradient id="metal-right-sheen" x1="338" y1="240" x2="384" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.18"/>
+      <stop offset="35%" stop-color="#FFFFFF" stop-opacity="0.0"/>
+      <stop offset="78%" stop-color="#000000" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.1"/>
+    </linearGradient>
+
+    <!-- 3. Top Diagonal Continuous Ribbon (Brushed Platinum transitioning into Smoked Glass on right) -->
+    <linearGradient id="metal-top-flow" x1="138" y1="132" x2="331" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F2F4F7"/>
+      <stop offset="16%" stop-color="#DCDFE4"/>
+      <stop offset="44%" stop-color="#9FA3A9"/>
+      <stop offset="68%" stop-color="#6B6D73"/>
+      <stop offset="84%" stop-color="#524C51" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#5C4E52" stop-opacity="0.82"/>
+    </linearGradient>
+
+    <!-- 4. Bottom Diagonal Continuous Ribbon (Smoked Glass Left Cheek transitioning into Gunmetal Platinum) -->
+    <linearGradient id="metal-bottom-flow" x1="181" y1="240" x2="378" y2="372" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#565258" stop-opacity="0.72"/>
+      <stop offset="22%" stop-color="#4A464C" stop-opacity="0.78"/>
+      <stop offset="42%" stop-color="#767A80" stop-opacity="0.94"/>
+      <stop offset="65%" stop-color="#666A70"/>
+      <stop offset="88%" stop-color="#989CA2"/>
+      <stop offset="100%" stop-color="#74787E"/>
+    </linearGradient>
+
+    <!-- 5. 3D Extruded Side Walls -->
+    <linearGradient id="wall-left-side" x1="173" y1="186" x2="185" y2="384" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#52555B"/>
+      <stop offset="24%" stop-color="#8F5552"/>
+      <stop offset="40%" stop-color="#E6887B"/>
+      <stop offset="56%" stop-color="#7C4B4B"/>
+      <stop offset="78%" stop-color="#3F4147"/>
+      <stop offset="100%" stop-color="#64686E"/>
+    </linearGradient>
+
+    <linearGradient id="wall-right-side" x1="323" y1="128" x2="338" y2="325" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4B4E54"/>
+      <stop offset="24%" stop-color="#35383E"/>
+      <stop offset="46%" stop-color="#8A4D49"/>
+      <stop offset="58%" stop-color="#DF7E71"/>
+      <stop offset="72%" stop-color="#6B4244"/>
+      <stop offset="100%" stop-color="#44474D"/>
+    </linearGradient>
+
+    <linearGradient id="wall-top-under" x1="131" y1="152" x2="300" y2="250" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34373C"/>
+      <stop offset="28%" stop-color="#B85C54"/>
+      <stop offset="46%" stop-color="#DF7D70"/>
+      <stop offset="72%" stop-color="#6B4244"/>
+      <stop offset="100%" stop-color="#3E3B40"/>
+    </linearGradient>
+
+    <!-- Frosted Glass Rim & Recessed Inner Cavity Bevel -->
+    <linearGradient id="glass-bevel-left" x1="224" y1="218" x2="231" y2="294" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8C8F96" stop-opacity="0.72"/>
+      <stop offset="48%" stop-color="#D97A6E" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#565258" stop-opacity="0.65"/>
+    </linearGradient>
+
+    <linearGradient id="glass-frosted-sheen-r" x1="275" y1="224" x2="331" y2="306" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="65%" stop-color="#FFFFFF" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+    </linearGradient>
+
+    <!-- 6. Two-Pass Coral-Crimson Glow Gradients -->
+    <!-- Pass A: Deep atmospheric crimson bleed -->
+    <radialGradient id="glow-deep" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#E86458" stop-opacity="0.88"/>
+      <stop offset="50%" stop-color="#B03336" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#7A181C" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Pass B: Tight hot peach-white subsurface refraction -->
+    <radialGradient id="glow-hot" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#FFD8CE" stop-opacity="0.98"/>
+      <stop offset="38%" stop-color="#F68274" stop-opacity="0.85"/>
+      <stop offset="78%" stop-color="#C94545" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#9A2024" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Fine Brushed Metal Filters (Subtle 0.055 opacity) -->
+    <filter id="brushed-v" x="-2%" y="-2%" width="104%" height="104%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.95 0.02" numOctaves="2" seed="7" result="noise"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.055 0" in="noise" result="softNoise"/>
+      <feComposite in="softNoise" in2="SourceAlpha" operator="in" result="clippedNoise"/>
+      <feBlend in="SourceGraphic" in2="clippedNoise" mode="overlay"/>
+    </filter>
+
+    <filter id="brushed-soft" x="-2%" y="-2%" width="104%" height="104%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.45 0.45" numOctaves="2" seed="14" result="noise"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.04 0" in="noise" result="softNoise"/>
+      <feComposite in="softNoise" in2="SourceAlpha" operator="in" result="clippedNoise"/>
+      <feBlend in="SourceGraphic" in2="clippedNoise" mode="overlay"/>
+    </filter>
+
+    <filter id="blur-wide" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+
+    <filter id="blur-tight" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="3.2"/>
+    </filter>
+
+    <filter id="blur-micro" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="1.1"/>
+    </filter>
+
+    <!-- Clip paths for subsurface glow refraction inside smoked glass cheeks -->
+    <clipPath id="clip-bottom-flow">
+      <polygon points="181,191 230,219 230,295 256,281 380,353 338,384 181,293"/>
+    </clipPath>
+    <clipPath id="clip-top-flow">
+      <polygon points="131,152 174,128 331,219 331,293 305,308 260,282 299,256 230,217 131,152"/>
+    </clipPath>
+  </defs>
+
+  <!-- 1. Pure AMOLED Pitch-Black Canvas -->
+  <rect width="512" height="512" fill="#000000"/>
+
+  <!-- 2. Pass A: Deep Atmospheric Coral-Crimson Bleed (Behind Glass & Walls) -->
+  <g id="glow-pass-back">
+    <ellipse cx="182" cy="252" rx="22" ry="46" fill="url(#glow-deep)" filter="url(#blur-wide)"/>
+    <ellipse cx="210" cy="196" rx="34" ry="11" transform="rotate(30 210 196)" fill="url(#glow-deep)" filter="url(#blur-tight)"/>
+    <ellipse cx="284" cy="295" rx="30" ry="10" transform="rotate(30 284 295)" fill="url(#glow-deep)" filter="url(#blur-tight)"/>
+    <ellipse cx="328" cy="256" rx="22" ry="44" fill="url(#glow-deep)" filter="url(#blur-wide)"/>
+  </g>
+
+  <!-- 3. 3D Extruded Side Walls -->
+  <g id="extruded-walls">
+    <polygon points="173,186 185,193 185,367 173,384" fill="url(#wall-left-side)"/>
+    <line x1="173" y1="384" x2="185" y2="367" stroke="#A6AAB2" stroke-width="1" stroke-opacity="0.65"/>
+
+    <polygon points="338,128 323,144 323,314 338,325" fill="url(#wall-right-side)"/>
+    <line x1="338" y1="128" x2="323" y2="144" stroke="#9EA2AA" stroke-width="1" stroke-opacity="0.55"/>
+
+    <polygon points="131,152 302,252 296,258 135,163" fill="url(#wall-top-under)"/>
+  </g>
+
+  <!-- 4. Continuous Lower Fold -->
+  <g id="lower-fold-group">
+    <polygon points="181,191 230,219 230,295 256,281 380,353 338,384 181,293" fill="url(#metal-bottom-flow)" filter="url(#brushed-soft)"/>
+
+    <g clip-path="url(#clip-bottom-flow)">
+      <ellipse cx="182" cy="250" rx="16" ry="38" fill="url(#glow-hot)" filter="url(#blur-tight)" opacity="0.88"/>
+      <ellipse cx="229" cy="256" rx="11" ry="32" fill="url(#glow-hot)" filter="url(#blur-tight)" opacity="0.72"/>
+      <polygon points="181,191 190,196 190,289 230,295 227,301 181,293" fill="#FFFFFF" fill-opacity="0.14" filter="url(#blur-micro)"/>
+      <polygon points="224,218 230,219 230,295 224,298" fill="url(#glass-bevel-left)"/>
+    </g>
+
+    <polyline points="230,295 256,281 379,353" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.82" stroke-linejoin="round"/>
+    <line x1="181" y1="191" x2="230" y2="219" stroke="#F5C0B6" stroke-width="1" stroke-opacity="0.52"/>
+    <line x1="181" y1="293" x2="338" y2="384" stroke="#8C9096" stroke-width="0.9" stroke-opacity="0.45"/>
+  </g>
+
+  <!-- 5. Continuous Upper Fold -->
+  <g id="upper-fold-group">
+    <polygon points="131,152 174,128 331,219 331,293 305,308 260,282 299,256 230,217 131,152" fill="url(#metal-top-flow)" filter="url(#brushed-soft)"/>
+
+    <g clip-path="url(#clip-top-flow)">
+      <polygon points="260,282 299,256 270,238 331,219 331,293 305,308" fill="url(#glass-frosted-sheen-r)"/>
+      <ellipse cx="330" cy="256" rx="16" ry="38" fill="url(#glow-hot)" filter="url(#blur-tight)" opacity="0.92"/>
+      <ellipse cx="282" cy="292" rx="22" ry="9" transform="rotate(30 282 292)" fill="url(#glow-hot)" filter="url(#blur-tight)" opacity="0.72"/>
+      <polyline points="328,222 328,291 304,305 262,281" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-opacity="0.32" filter="url(#blur-micro)" stroke-linejoin="round"/>
+      <polyline points="231,217 299,256 260,282" fill="none" stroke="#F6B2A6" stroke-width="2.4" stroke-opacity="0.48" filter="url(#blur-micro)" stroke-linejoin="round"/>
+    </g>
+
+    <polyline points="131,152 174,128 331,219" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-opacity="0.88" stroke-linejoin="round"/>
+    <polyline points="331,219 331,293 305,308" fill="none" stroke="#B8BCC4" stroke-width="1" stroke-opacity="0.42" stroke-linejoin="round"/>
+  </g>
+
+  <!-- 6. Pass B: Tight Hot Coral-Peach Seam Slit Cores -->
+  <g id="glow-pass-slits">
+    <line x1="178" y1="224" x2="178" y2="278" stroke="#FFD6CC" stroke-width="2.6" stroke-linecap="round" opacity="0.92" filter="url(#blur-tight)"/>
+    <line x1="184" y1="186" x2="230" y2="213" stroke="#FFBFB2" stroke-width="2" stroke-linecap="round" opacity="0.88" filter="url(#blur-tight)"/>
+    <line x1="262" y1="285" x2="303" y2="308" stroke="#FFBFB2" stroke-width="2.2" stroke-linecap="round" opacity="0.86" filter="url(#blur-tight)"/>
+    <line x1="333" y1="228" x2="333" y2="282" stroke="#FFD6CC" stroke-width="2.8" stroke-linecap="round" opacity="0.94" filter="url(#blur-tight)"/>
+  </g>
+
+  <!-- 7. Razor-Crisp Pure Black Negative-Space Play Triangle Cavity -->
+  <polygon points="230,219 296,256 230,293" fill="#000000"/>
+
+  <!-- 8. Foreground Brushed Platinum Vertical Pillars -->
+  <g id="vertical-pillars">
+    <polygon points="128,160 173,186 173,384 128,384" fill="url(#metal-left)" filter="url(#brushed-v)"/>
+    <polygon points="128,160 173,186 173,384 128,384" fill="url(#metal-left-sheen)"/>
+    <polyline points="128,383 128,160 173,186" fill="none" stroke="#FFFFFF" stroke-width="1.3" stroke-opacity="0.78" stroke-linejoin="round"/>
+    <line x1="173" y1="186" x2="173" y2="384" stroke="#E0E4EA" stroke-width="0.9" stroke-opacity="0.5"/>
+    <line x1="128" y1="384" x2="173" y2="384" stroke="#767A80" stroke-width="0.9" stroke-opacity="0.55"/>
+
+    <polygon points="338,128 384,128 384,351 338,325" fill="url(#metal-right)" filter="url(#brushed-v)"/>
+    <polygon points="338,128 384,128 384,351 338,325" fill="url(#metal-right-sheen)"/>
+    <polyline points="384,128 338,128 338,325" fill="none" stroke="#FFFFFF" stroke-width="1.3" stroke-opacity="0.78" stroke-linejoin="round"/>
+    <line x1="384" y1="128" x2="384" y2="351" stroke="#C8CCD2" stroke-width="0.9" stroke-opacity="0.45"/>
+    <line x1="338" y1="325" x2="384" y2="351" stroke="#6E7278" stroke-width="0.9" stroke-opacity="0.55"/>
+  </g>
+</svg>

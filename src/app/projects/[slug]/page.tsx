@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
 import { KmHub } from "@/components/km/KmHub";
 import { KmImage } from "@/components/km/KmImage";
+import { NpHub } from "@/components/np/NpHub";
 import { pageMeta } from "@/lib/meta";
 import { getProject, projects } from "@/lib/projects";
 import { SITE } from "@/lib/site";
@@ -16,6 +17,7 @@ export function generateStaticParams() {
 const SEARCH_TITLE: Record<string, string> = {
   "niplex-harness": "NiPlex-Harness: AI agent for Discord and Telegram",
   "niplex-mcp": "NiPlex-MCP: one MCP server with 73 tools",
+  "niplex-play": "NiPlex Play: AMOLED-first study YouTube client & AI tutor",
   "threadforge-mcp": "ThreadForge-MCP: chat threads that remember",
   "rei-kun-bot": "Rei-kun-Bot: a Discord AI bot with a persona",
   "niplex-research-ai": "Niplex Research AI: a research assistant in Obsidian",
@@ -58,7 +60,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         author: { "@id": SITE.url + "/#person" },
         creator: { "@id": SITE.url + "/#person" },
         isAccessibleForFree: p.visibility === "public",
-        ...(p.repo ? { sameAs: [p.repo], license: "https://opensource.org/license/mit" } : {})
+        ...(p.repo ? { sameAs: [p.repo], license: p.license || "https://opensource.org/license/mit" } : p.license ? { license: p.license } : {})
       },
       {
         "@type": "BreadcrumbList",
@@ -93,6 +95,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       </div>
 
       {p.slug === "niplex-harness" && <KmHub />}
+      {p.slug === "niplex-play" && <NpHub />}
 
       <div className="layout-2">
         <div>

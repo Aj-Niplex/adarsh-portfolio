@@ -5,7 +5,8 @@
 
 import { forks, projects, TIERS, type Project, type Tier } from "./projects";
 import { FACTS, META_DESCRIPTION, PORTFOLIOS, SITE } from "./site";
-import { getKm, KM_CHAPTERS, kmUrl } from "./km/pages";
+import { getKm, KM_BASE, KM_CHAPTERS, kmUrl } from "./km/pages";
+import { getNp, NP_BASE, NP_CHAPTERS, npUrl } from "./np/pages";
 import { mdUrl } from "./mdPath";
 import { PRIVACY, PRIVACY_LEAD, PRIVACY_UPDATED } from "./privacy";
 import type { Block, KmPage } from "./km/types";
@@ -37,9 +38,9 @@ function absolute(text: string) {
   return text.replace(/\]\((\/[^)\s]*)\)/g, (_m, path: string) => "](" + abs(path) + ")");
 }
 
-const kmMd = (path: string) => abs(mdUrl(kmUrl(path)));
+const docMd = (base: string, path: string) => abs(mdUrl(path ? base + "/" + path : base));
 
-function blockMd(b: Block): string {
+function blockMd(b: Block, base = KM_BASE): string {
   switch (b.t) {
     case "md":
       return absolute(b.text.trim());
@@ -69,7 +70,7 @@ function blockMd(b: Block): string {
           const refs = (s.refs || [])
             .map((r) => {
               const at = r.indexOf("|");
-              return at < 0 ? r : "[" + r.slice(0, at) + "](" + kmMd(r.slice(at + 1)) + ")";
+              return at < 0 ? r : "[" + r.slice(0, at) + "](" + docMd(base, r.slice(at + 1)) + ")";
             })
             .join(", ");
           return n + 1 + ". " + (s.title ? "**" + s.title + "**: " : "") + s.body.replace(/\n/g, " ") + (refs ? " (see " + refs + ")" : "");
@@ -88,13 +89,13 @@ function blockMd(b: Block): string {
     case "mermaid":
       return fence(b.code, "mermaid");
     case "cards":
-      return b.items.map((c) => "- [" + c.title + "](" + kmMd(c.path) + "): " + c.summary.replace(/\n/g, " ")).join("\n");
+      return b.items.map((c) => "- [" + c.title + "](" + docMd(base, c.path) + "): " + c.summary.replace(/\n/g, " ")).join("\n");
     case "entries":
       return b.items
         .map((e) => "### " + e.title + "\n\n" + e.body + (e.meta ? "\n\n" + e.meta.split("\n").map((m) => "- " + m).join("\n") : ""))
         .join("\n\n");
     case "links":
-      return "**" + b.label + ":** " + b.items.map((l) => "[" + l.title + "](" + kmMd(l.path) + ")").join(", ");
+      return "**" + b.label + ":** " + b.items.map((l) => "[" + l.title + "](" + docMd(base, l.path) + ")").join(", ");
     default:
       return "";
   }
@@ -110,13 +111,26 @@ export function kmPageMarkdown(p: KmPage): string {
   if (p.lead || p.summary) out.push(p.lead || p.summary, "");
   if (p.image) out.push("*Picture: " + p.image.alt + (p.image.caption ? " — " + p.image.caption : "") + "*", "");
   for (const b of p.blocks) {
-    const text = blockMd(b);
+    const text = blockMd(b, KM_BASE);
     if (text) out.push(text, "");
   }
   return out.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
 }
 
-/** A project page. The Harness page also lists the documentation chapters. */
+/** One NiPlex Play documentation page. */
+export function npPageMarkdown(p: KmPage): string {
+  const out: string[] = ["# " + p.title, ""];
+  out.push("> Page: " + abs(npUrl(p.path)) + " · NiPlex Play documentation · " + p.group);
+  out.push("");
+  if (p.lead || p.summary) out.push(p.lead || p.summary, "");
+  for (const b of p.blocks) {
+    const text = blockMd(b, NP_BASE);
+    if (text) out.push(text, "");
+  }
+  return out.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
+}
+
+/** A project page. The Harness and NiPlex Play pages also list their documentation chapters. */
 export function projectMarkdown(p: Project): string {
   const out: string[] = ["# " + p.name, ""];
   out.push("> " + p.tagline);
@@ -153,6 +167,11 @@ export function projectMarkdown(p: Project): string {
     out.push("## Documentation", "");
     out.push("Kaizen Manas has " + getKm().pages.length + " documentation pages, each also available as Markdown:", "");
     out.push(...kmListing("###"));
+  }
+  if (p.slug === "niplex-play") {
+    out.push("## Documentation", "");
+    out.push("NiPlex Play has " + getNp().pages.length + " documentation pages, each also available as Markdown:", "");
+    out.push(...npListing("###"));
   }
   if (p.links.length) {
     out.push("## Links", "");
@@ -196,7 +215,7 @@ export function aboutMarkdown(): string {
 export function homeMarkdown(): string {
   const out: string[] = ["# " + SITE.name + " (" + SITE.alias + ")", "", "> " + META_DESCRIPTION, "", "Page: " + abs("/"), ""];
   out.push(
-    "Adarsh Jaiswal, also written AJ NiPlex or Aj-Niplex, is an independent developer in India. His main work is NiPlex-Harness (also called Kaizen Manas), a personal AI agent controlled from Discord or Telegram with approval buttons, and NiPlex-MCP, a private Model Context Protocol server. His Obsidian plugin, Niplex Research AI, is a side project and not his main work.",
+    "Adarsh Jaiswal, also written AJ NiPlex or Aj-Niplex, is an independent developer in India. His main work is NiPlex-Harness (also called Kaizen Manas), a personal AI agent controlled from Discord or Telegram with approval buttons, NiPlex-MCP, a private Model Context Protocol server, and NiPlex Play, an AMOLED-first study YouTube web client with a BYOK AI tutor. His Obsidian plugin, Niplex Research AI, is a side project and not his main work.",
     ""
   );
   out.push("## Facts", "");
@@ -224,14 +243,29 @@ function kmListing(level: string): string[] {
     out.push(level + " " + c.title, "");
     for (const page of pages) {
       listed.add(page.path);
-      out.push("- [" + page.title + "](" + kmMd(page.path) + "): " + page.summary);
+      out.push("- [" + page.title + "](" + docMd(KM_BASE, page.path) + "): " + page.summary);
     }
     out.push("");
   }
   const rest = km.pages.filter((p) => !listed.has(p.path));
   if (rest.length) {
     out.push(level + " More pages", "");
-    for (const page of rest) out.push("- [" + page.title + "](" + kmMd(page.path) + "): " + page.summary);
+    for (const page of rest) out.push("- [" + page.title + "](" + docMd(KM_BASE, page.path) + "): " + page.summary);
+    out.push("");
+  }
+  return out;
+}
+
+function npListing(level: string): string[] {
+  const out: string[] = [];
+  const np = getNp();
+  for (const c of NP_CHAPTERS) {
+    const pages = c.paths.map((path) => np.byPath.get(path)).filter((x): x is KmPage => Boolean(x));
+    if (!pages.length) continue;
+    out.push(level + " " + c.title, "");
+    for (const page of pages) {
+      out.push("- [" + page.title + "](" + docMd(NP_BASE, page.path) + "): " + page.summary);
+    }
     out.push("");
   }
   return out;
@@ -261,6 +295,8 @@ export function indexMarkdown(): string {
   out.push("");
   out.push("## Kaizen Manas documentation (" + getKm().pages.length + " pages)", "");
   out.push(...kmListing("###"));
+  out.push("## NiPlex Play documentation (" + getNp().pages.length + " pages)", "");
+  out.push(...npListing("###"));
   return out.join("\n").trim() + "\n";
 }
 
@@ -275,10 +311,6 @@ export function privacyMarkdown(): string {
   }
   return out.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
 }
-
-// ---------------------------------------------------------------- lookup for the route
-
-// ---------------------------------------------------------------- the pages about the site itself
 
 /** Sign-up, newsletter, unsubscribe, submissions and the Markdown versions. */
 export function siteMarkdown(): string {
@@ -371,8 +403,6 @@ export function mdPages(): MdPage[] {
       keywords: ["signup", "sign up", "newsletter", "subscribe", "unsubscribe", "opt out", "stop emails", "submit", "submission", "register", "promotion", "markdown", "md", "plain text", "raw", "llms"],
       full: true
     },
-    // The newsletter, unsubscribe and submit pages are described on the same Markdown page, so each
-    // address that follows the ".md" convention resolves to it.
     ...["newsletter", "unsubscribe", "submit"].map(
       (slug): MdPage => ({
         path: slug,
@@ -414,6 +444,17 @@ export function mdPages(): MdPage[] {
       title: page.title + " (Kaizen Manas)",
       kind: "docs",
       keywords: [page.title, ...page.keywords, "kaizen manas", "manas", "niplex harness"],
+      full: true
+    });
+  }
+  for (const page of getNp().pages) {
+    list.push({
+      path: npUrl(page.path).slice(1),
+      canonical: npUrl(page.path),
+      body: () => npPageMarkdown(page),
+      title: page.title + " (NiPlex Play)",
+      kind: "docs",
+      keywords: [page.title, ...page.keywords, "niplex play", "ishani", "lux"],
       full: true
     });
   }
