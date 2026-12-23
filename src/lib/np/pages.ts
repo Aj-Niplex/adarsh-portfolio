@@ -17,7 +17,7 @@ export const NP_CHAPTERS: { title: string; paths: string[] }[] = [
   },
   {
     title: "Accounts & Hosting",
-    paths: ["accounts-and-profiles", "self-hosting", "reference"]
+    paths: ["accounts-and-profiles", "self-hosting", "changelog", "reference"]
   }
 ];
 
@@ -29,7 +29,7 @@ const NP_PAGES: KmPage[] = [
     lead: "NiPlex Play is a study-first, ad-free YouTube web client and PWA built with Next.js 14, pure AMOLED blacks, an optional BYOK AI assistant (Ishani) and a non-monetary Lux learning economy.",
     group: "Product",
     updated: "2026-12-22",
-    seeAlsoIds: ["player-and-rvx", "ishani-ai", "lux-economy"],
+    seeAlsoIds: ["player-and-rvx", "ishani-ai", "lux-economy", "changelog"],
     keywords: ["overview", "amoled", "pwa", "fonts", "font scale", "festive", "guest mode", "design", "ui"],
     blocks: [
       { t: "h", text: "What it is built for" },
@@ -364,13 +364,63 @@ const NP_PAGES: KmPage[] = [
     ]
   },
   {
+    path: "changelog",
+    title: "Version History & Changelog",
+    summary: "Versioned release timeline from v1.0.0 through v1.3.1, tracking every major feature and fix shipped in NiPlex Play.",
+    lead: "NiPlex Play's first public source-available release (v1.0.0) launched on December 21, 2026. Below is the versioned release timeline so visitors and the site AI can verify when each capability shipped.",
+    group: "Accounts & Hosting",
+    updated: "2026-12-23",
+    seeAlsoIds: ["overview", "ishani-ai", "lux-economy", "self-hosting"],
+    keywords: ["changelog", "version", "history", "releases", "commits", "first version", "v1.0.0", "v1.1.0", "v1.2.0", "v1.3.0", "v1.3.1", "timeline", "when"],
+    blocks: [
+      { t: "h", text: "Release summary" },
+      {
+        t: "table",
+        head: ["Version", "Date (UTC)", "Headline"],
+        rows: [
+          ["`v1.3.1`", "2026-12-23", "Production Mermaid CSP fix, Markdown highlight & diagram scroll polish, privacy scrub and background audio upgrades"],
+          ["`v1.3.0`", "2026-12-22", "Categorized Ishani AI tools, 14-day FIFO Lux expiry, Sunday IST resets, native font controls, zoomable diagrams & Festive Mode"],
+          ["`v1.2.0`", "2026-12-22", "Lux coin & hard-mode student economy, AI + zero-key quizzes, Weekly Clean-History Inspection and rich Ishani chat/TTS"],
+          ["`v1.1.0`", "2026-12-22", "AMOLED-first UI upgrade, P0 player/a11y/security fixes, 512px vector SVG brand logo and initial Ishani Gemini TTS"],
+          ["`v1.0.0`", "2026-12-21", "Initial public source-available release: ad-free Next.js 14 YouTube PWA, Guest Mode, SponsorBlock, RYD and stateless BYOK AI proxy"]
+        ]
+      },
+      { t: "h", text: "Detailed release notes" },
+      {
+        t: "entries",
+        items: [
+          {
+            title: "v1.3.1 — Production Diagrams, Privacy Hardening & Background Audio (2026-12-23)",
+            body: "Allowed Mermaid CDN origins in production CSP headers so Mermaid architecture diagrams render reliably; added `black` highlight support and unwrapped backtick-escaped inline formatting tokens in Ishani responses; improved vertical scrolling for tall Mermaid flowcharts; scrubbed custom gateway hostnames from Ishani status prompts; and hardened audio-only / background playback across the watch player and floating mini-player."
+          },
+          {
+            title: "v1.3.0 — Categorized Ishani Tools, FIFO Lux & Native Typography (2026-12-22)",
+            body: "Shipped 6 on-demand Ishani AI tool categories (`docs`, `settings`, `lux`, `video`, `library`, `nav`) with Tool Trace pills and inline user-confirmed Marketplace/settings action cards; added 14-day rolling FIFO Lux expiry and unified Sunday 00:00 IST resets; enforced `200 Lux` / `2/week` profession-switch guardrails and student watch-history delete fees; expanded the Marketplace to 31 perks with 12 `data-lux-theme` palettes and `Test FX`; added native App Font (`Roboto`, `Inter`, `System`, `Serif`, `Mono`) & Text Size (`85%–125%`) controls; added `ZoomableSvgViewport` pinch/pan/zoom/fullscreen for Mermaid and SVG charts; and introduced optional Christmas Festive Mode."
+          },
+          {
+            title: "v1.2.0 — Lux Economy & Weekly Clean-History Inspection (2026-12-22)",
+            body: "Rebranded Tokens to Lux with a 512px vector coin icon; launched Hard-Mode Student Economy (`18 Lux/d` passive cap, `150 Lux/d` active cap), AI + zero-key self-check quizzes, flashcards and Pomodoro payouts; added Weekly Clean-History Inspection (`>=80%` quality & completion tiers); added `/api/tokens/sync` and `/api/rewards/inspection` with zero Guest Mode 401s; and upgraded Ishani with rich formatting, sources, copy and TTS pause/resume."
+          },
+          {
+            title: "v1.1.0 — AMOLED UI Upgrade, P0 Fixes & Initial Gemini TTS (2026-12-22)",
+            body: "Adopted pure `#000000` AMOLED defaults, `viewportFit: 'cover'` mobile layout and CSS Grid sticky `/watch` player; fixed false red `LIVE` badges on VODs, replaced regex SVG checks with a strict `DOMParser` allowlist sanitizer, and modularized Watch, Player, Ishani and Settings views; published the official 512px vector SVG logo and `agents.md` guide; and added initial Ishani Gemini TTS Listen/Auto-Speak, Mermaid/SVG/Callout/Math rendering and configurable Server/Browser chat history."
+          },
+          {
+            title: "v1.0.0 — Initial Public Source-Available Release (2026-12-21)",
+            body: "Launched the first version of NiPlex Play under the Source-Available Non-Commercial & Personal Self-Hosting License (v1.0). Included Next.js 14 App Router UI, `youtubei.js` primary playback with Piped/Invidious fallbacks, Ad-Free Shield, SponsorBlock, Return YouTube Dislike, zero-key Guest Mode (`guest-local`), optional Supabase RLS cloud profiles, stateless `/api/ai/proxy` BYOK relay, initial Token Vault gamification and PWA support."
+          }
+        ]
+      }
+    ]
+  },
+  {
     path: "reference",
     title: "Routes, APIs & Boundaries",
     summary: "App routes, backend API endpoints, keyboard shortcuts and explicit system boundaries.",
     lead: "A compact reference of where everything lives in NiPlex Play and what the client intentionally does not do.",
     group: "Accounts & Hosting",
     updated: "2026-12-22",
-    seeAlsoIds: ["overview", "player-and-rvx", "self-hosting"],
+    seeAlsoIds: ["overview", "player-and-rvx", "self-hosting", "changelog"],
     keywords: ["reference", "routes", "api", "shortcuts", "boundaries", "limits"],
     blocks: [
       { t: "h", text: "App routes" },
