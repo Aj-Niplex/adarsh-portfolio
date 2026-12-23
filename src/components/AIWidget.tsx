@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Bot, Check, ChevronDown, LoaderCircle, RotateCcw, Search, Send, Square, TriangleAlert, X } from "lucide-react";
+import { Bot, Check, ChevronDown, LoaderCircle, Mic, MicOff, RotateCcw, Search, Send, Square, TriangleAlert, Volume2, VolumeX, X } from "lucide-react";
 import type { ChatEvent, SessionInfo } from "@/lib/chatTypes";
 import { FREE_PER_MINUTE, SIGNED_IN_PER_MINUTE } from "@/lib/consent";
 import { LottiePlayer } from "./LottiePlayer";
@@ -47,9 +47,39 @@ function readWithin(read: Promise<ReadableStreamReadResult<Uint8Array>>, ms: num
 }
 
 const GREETING =
-  "Ask me about the projects: what NiPlex-Harness does, how NiPlex-MCP is built, or which one fits what you need. I read the site's docs before I answer, and you can watch each step.";
+  "Ask me about the projects: what NiPlex Play does, how NiPlex-Harness keeps code safe, how NiPlex-MCP is built, or when features shipped. I read the site's docs before I answer, and you can watch each step.";
 
-const SUGGESTIONS = ["What can you do?", "What is NiPlex-MCP?", "How does NiPlex-Harness keep code execution safe?", "Show how a request flows through NiPlex-MCP"];
+const SUGGESTIONS = [
+  "When did NiPlex Play v1.0 ship and what's new?",
+  "What is NiPlex-MCP?",
+  "How does NiPlex-Harness keep code execution safe?",
+  "What can you do?"
+];
+
+type BrowserSpeechRecognition = {
+  lang: string;
+  interimResults: boolean;
+  maxAlternatives: number;
+  onresult: ((event: { results: ArrayLike<{ isFinal?: boolean; 0?: { transcript?: string } }> }) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+};
+
+function stripMarkdownForSpeech(md: string): string {
+  return md
+    .replace(/```[\s\S]*?```/g, " Code block omitted. ")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/^\s{0,3}#{1,6}\s+/gm, "")
+    .replace(/^\s*>\s?/gm, "")
+    .replace(/[*_~]+/g, "")
+    .replace(/\|/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 
 let nextId = 1;
 
@@ -146,10 +176,21 @@ function Trace({ steps, phase, ms }: { steps: Step[]; phase: Msg["phase"]; ms?: 
   );
 }
 
-function Answer({ msg }: { msg: Msg }) {
+function Answer({
+  msg,
+  ttsSupported,
+  speakingId,
+  onToggleSpeak
+}: {
+  msg: Msg;
+  ttsSupported: boolean;
+  speakingId: number | null;
+  onToggleSpeak: (id: number, text: string) => void;
+}) {
   const live = msg.phase === "working" || msg.phase === "writing";
   const text = useTypewriter(msg.content, live);
   const typing = live || text.length < msg.content.length;
+  const isSpeaking = speakingId === msg.id;
   const allowed = useMemo(() => new Set((msg.links || []).map((l) => l.replace(/\/+$/, "") || "/")), [msg.links]);
   const allowLink = useCallback(
     (href: string) => {
@@ -176,6 +217,19 @@ function Answer({ msg }: { msg: Msg }) {
       {msg.steps && msg.steps.length > 0 && <Trace steps={msg.steps} phase={msg.phase} ms={msg.ms} />}
       {text && <Markdown text={text} streaming={typing} allowLink={allowLink} />}
       {!typing && msg.note && <p className="chat-endnote">{msg.note}</p>}
+      {!typing && msg.phase === "done" && msg.content && ttsSupported && (
+        <div className="chat-actions">
+          <button
+            type="button"
+            className={"chat-action-btn" + (isSpeaking ? " is-active" : "")}
+            onClick={() => onToggleSpeak(msg.id, msg.content)}
+            aria-label={isSpeaking ? "Stop reading answer" : "Read answer aloud"}
+          >
+            {isSpeaking ? <VolumeX size={13} /> : <Volume2 size={13} />}
+            <span>{isSpeaking ? "Stop" : "Listen"}</span>
+          </button>
+        </div>
+      )}
       {!typing && msg.sources && msg.sources.length > 0 && msg.phase === "done" && (
         <div className="sources">
           <span>Sources</span>
@@ -200,10 +254,15 @@ export function AIWidget() {
   const [blockedUntil, setBlockedUntil] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const [signInOpen, setSignInOpen] = useState(false);
+  const [ttsSupported, setTtsSupported] = useState(false);
+  const [speakingId, setSpeakingId] = useState<number | null>(null);
+  const [sttSupported, setSttSupported] = useState(false);
+  const [listening, setListening] = useState(false);
 
   const logRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
   const queueRef = useRef<Promise<void>>(Promise.resolve());
   const abortRef = useRef<AbortController | null>(null);
   const stickRef = useRef(true);
@@ -215,18 +274,130 @@ export function AIWidget() {
   const resumeRef = useRef<{ text: string; answerId: number; userId: number } | null>(null);
   const askRef = useRef<(question: string, isRetry?: boolean, exclude?: number[]) => Promise<void>>(async () => {});
 
+  const stopSpeech = useCallback(() => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        /* ignore */
+      }
+    }
+    setSpeakingId(null);
+  }, []);
+
+  const stopListening = useCallback(() => {
+    try {
+      recognitionRef.current?.stop();
+    } catch {
+      /* ignore */
+    }
+    recognitionRef.current = null;
+    setListening(false);
+  }, []);
+
+  const toggleSpeak = useCallback(
+    (id: number, content: string) => {
+      if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+      if (speakingId === id) {
+        stopSpeech();
+        return;
+      }
+      const clean = stripMarkdownForSpeech(content);
+      if (!clean) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(clean);
+        utterance.rate = 1.02;
+        utterance.onend = () => setSpeakingId((cur) => (cur === id ? null : cur));
+        utterance.onerror = () => setSpeakingId((cur) => (cur === id ? null : cur));
+        setSpeakingId(id);
+        window.speechSynthesis.speak(utterance);
+      } catch {
+        setSpeakingId(null);
+      }
+    },
+    [speakingId, stopSpeech]
+  );
+
+  const toggleListening = useCallback(() => {
+    if (typeof window === "undefined") return;
+    if (listening) {
+      stopListening();
+      return;
+    }
+    const win = window as unknown as {
+      SpeechRecognition?: new () => BrowserSpeechRecognition;
+      webkitSpeechRecognition?: new () => BrowserSpeechRecognition;
+    };
+    const Ctor = win.SpeechRecognition || win.webkitSpeechRecognition;
+    if (!Ctor) return;
+    try {
+      stopSpeech();
+      const rec = new Ctor();
+      rec.lang = "en-US";
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      const prefix = draftRef.current.trim();
+      rec.onresult = (event) => {
+        let spoken = "";
+        for (let i = 0; i < event.results.length; i++) {
+          const piece = event.results[i]?.[0]?.transcript || "";
+          spoken += piece;
+        }
+        const combined = (prefix ? prefix + " " : "") + spoken.trim();
+        setDraft(combined.slice(0, 600));
+      };
+      rec.onerror = () => {
+        recognitionRef.current = null;
+        setListening(false);
+      };
+      rec.onend = () => {
+        recognitionRef.current = null;
+        setListening(false);
+        inputRef.current?.focus();
+      };
+      recognitionRef.current = rec;
+      setListening(true);
+      rec.start();
+    } catch {
+      recognitionRef.current = null;
+      setListening(false);
+    }
+  }, [listening, stopListening, stopSpeech]);
+
   const close = useCallback(() => {
+    stopSpeech();
+    stopListening();
     setOpen(false);
     // Hand keyboard focus back to the launcher so keyboard users keep their place.
     requestAnimationFrame(() => toggleRef.current?.focus());
-  }, []);
+  }, [stopSpeech, stopListening]);
 
   useEffect(() => {
+    setTtsSupported(typeof window !== "undefined" && "speechSynthesis" in window);
+    const win = typeof window !== "undefined"
+      ? (window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown })
+      : null;
+    setSttSupported(Boolean(win && (win.SpeechRecognition || win.webkitSpeechRecognition)));
     fetch("/api/session", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((data: SessionInfo | null) => data && setSession(data))
       .catch(() => {});
-    return () => abortRef.current?.abort();
+    return () => {
+      abortRef.current?.abort();
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch {
+          /* ignore */
+        }
+      }
+      try {
+        recognitionRef.current?.stop();
+      } catch {
+        /* ignore */
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -641,7 +812,7 @@ export function AIWidget() {
                       <p className="chat-plain">{m.content}</p>
                     </>
                   ) : (
-                    <Answer msg={m} />
+                    <Answer msg={m} ttsSupported={ttsSupported} speakingId={speakingId} onToggleSpeak={toggleSpeak} />
                   )}
                 </div>
               )
@@ -705,6 +876,18 @@ export function AIWidget() {
                 }
               }}
             />
+            {sttSupported && !busy && (
+              <button
+                type="button"
+                className={"chat-mic" + (listening ? " is-listening" : "")}
+                aria-label={listening ? "Stop voice input" : "Speak your question"}
+                aria-pressed={listening}
+                disabled={blocked}
+                onClick={toggleListening}
+              >
+                {listening ? <MicOff size={15} /> : <Mic size={15} />}
+              </button>
+            )}
             {busy ? (
               <button
                 key="stop"
