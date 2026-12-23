@@ -390,22 +390,27 @@ const NP_PAGES: KmPage[] = [
         t: "entries",
         items: [
           {
+            anchor: "v1-3-1",
             title: "v1.3.1 — Production Diagrams, Privacy Hardening & Background Audio (2026-12-23)",
             body: "Allowed Mermaid CDN origins in production CSP headers so Mermaid architecture diagrams render reliably; added `black` highlight support and unwrapped backtick-escaped inline formatting tokens in Ishani responses; improved vertical scrolling for tall Mermaid flowcharts; scrubbed custom gateway hostnames from Ishani status prompts; and hardened audio-only / background playback across the watch player and floating mini-player."
           },
           {
+            anchor: "v1-3-0",
             title: "v1.3.0 — Categorized Ishani Tools, FIFO Lux & Native Typography (2026-12-22)",
             body: "Shipped 6 on-demand Ishani AI tool categories (`docs`, `settings`, `lux`, `video`, `library`, `nav`) with Tool Trace pills and inline user-confirmed Marketplace/settings action cards; added 14-day rolling FIFO Lux expiry and unified Sunday 00:00 IST resets; enforced `200 Lux` / `2/week` profession-switch guardrails and student watch-history delete fees; expanded the Marketplace to 31 perks with 12 `data-lux-theme` palettes and `Test FX`; added native App Font (`Roboto`, `Inter`, `System`, `Serif`, `Mono`) & Text Size (`85%–125%`) controls; added `ZoomableSvgViewport` pinch/pan/zoom/fullscreen for Mermaid and SVG charts; and introduced optional Christmas Festive Mode."
           },
           {
+            anchor: "v1-2-0",
             title: "v1.2.0 — Lux Economy & Weekly Clean-History Inspection (2026-12-22)",
             body: "Rebranded Tokens to Lux with a 512px vector coin icon; launched Hard-Mode Student Economy (`18 Lux/d` passive cap, `150 Lux/d` active cap), AI + zero-key self-check quizzes, flashcards and Pomodoro payouts; added Weekly Clean-History Inspection (`>=80%` quality & completion tiers); added `/api/tokens/sync` and `/api/rewards/inspection` with zero Guest Mode 401s; and upgraded Ishani with rich formatting, sources, copy and TTS pause/resume."
           },
           {
+            anchor: "v1-1-0",
             title: "v1.1.0 — AMOLED UI Upgrade, P0 Fixes & Initial Gemini TTS (2026-12-22)",
             body: "Adopted pure `#000000` AMOLED defaults, `viewportFit: 'cover'` mobile layout and CSS Grid sticky `/watch` player; fixed false red `LIVE` badges on VODs, replaced regex SVG checks with a strict `DOMParser` allowlist sanitizer, and modularized Watch, Player, Ishani and Settings views; published the official 512px vector SVG logo and `agents.md` guide; and added initial Ishani Gemini TTS Listen/Auto-Speak, Mermaid/SVG/Callout/Math rendering and configurable Server/Browser chat history."
           },
           {
+            anchor: "v1-0-0",
             title: "v1.0.0 — Initial Public Source-Available Release (2026-12-21)",
             body: "Launched the first version of NiPlex Play under the Source-Available Non-Commercial & Personal Self-Hosting License (v1.0). Included Next.js 14 App Router UI, `youtubei.js` primary playback with Piped/Invidious fallbacks, Ad-Free Shield, SponsorBlock, Return YouTube Dislike, zero-key Guest Mode (`guest-local`), optional Supabase RLS cloud profiles, stateless `/api/ai/proxy` BYOK relay, initial Token Vault gamification and PWA support."
           }
