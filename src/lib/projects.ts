@@ -288,6 +288,92 @@ export const projects: Project[] = [
     license: "https://niplex-play.vercel.app/selfhost/terms"
   },
   {
+    slug: "vanshi",
+    name: "Vanshi",
+    tier: "core",
+    visibility: "private",
+    status: "Alpha v0.1 · Apache 2.0 later",
+    tagline: "Talk messy. Type clean.",
+    summary:
+      "A self-hosted, privacy-first Android voice-dictation assistant (com.niplex.vanshi) with a cute hand-drawn floating doodle bubble over your keyboard. Turns rambling English and Hinglish speech into clean, app-aware text via your own Wispbyte Python backend (Groq Whisper + Gemini Transcribe 1 fallback + Gemini formatter), with per-app tone profiles, hybrid exact/fuzzy voice snippets, 20s Auto-Learn dictionary suggestions, and quick-reformat controls. Private during Alpha; planned open-source under Apache License 2.0 after Beta v1.",
+    tags: ["Kotlin", "Jetpack Compose", "FastAPI", "Hinglish", "Alpha v0.1"],
+    stats: [
+      { label: "Platform", value: "Android 9–15 + Wispbyte" },
+      { label: "STT pipeline", value: "Groq Whisper + Gemini fallback" },
+      { label: "Mascot", value: "7-state doodle pebble" },
+      { label: "License", value: "Private Alpha → Apache 2.0" }
+    ],
+    groups: [
+      {
+        title: "Floating doodle bubble & safe insertion",
+        items: [
+          "Native Kotlin + Jetpack Compose app (zero JS bridge) floating a 7-state hand-drawn speech-cloud pebble over Gboard or Samsung Keyboard.",
+          "Tap-to-toggle, hold-to-talk, circular drag-to-cancel, error-tap retry, 70 ms SilenceGateLogic, and on-device Offline Retry Queue for failed M4A clips.",
+          "Non-destructive insertion order: cursor splice → 450 ms ACTION_PASTE with clipboard save/restore → clipboard-only fallback.",
+          "6s post-insert Quick Pill (Undo · Shorter · Formal · Raw) lets you revert or reformat with zero audio re-upload."
+        ]
+      },
+      {
+        title: "Hinglish, tone profiles & hybrid snippets",
+        items: [
+          "Defaults to natural Roman Hinglish, switchable per app to Devanagari (with danda spacing + Roman-script invariance for URLs/emails/IDs) or English-only.",
+          "Per-package tone profiles (WhatsApp, Gmail, Obsidian, Telegram, Slack, custom packages) with formality, punctuation, emoji policy, model, thinking_level, and rolling context TTL.",
+          "Exact snippets stay verbatim behind [[SNIP_i_nonce]] placeholders (honouring case_sensitive); fuzzy Hinglish hints adapt smoothly.",
+          "Send-safe 20s Auto-Learn edit watcher caches snapshots before Send clears the field and skips >40% length shifts."
+        ]
+      },
+      {
+        title: "Self-hosted privacy & multi-user isolation",
+        items: [
+          "Each phone stores only its server URL and personal vsh_ gateway key inside DataStore 1.3.0 encrypted with Android Keystore + Tink — never upstream Groq/Gemini keys.",
+          "SQLite WAL multi-tenant schema isolates every user by api_key_id; cross-tenant lookups return 404.",
+          "Owner Admin Console exposes key lifecycle, quotas, masked upstream key flags, and aggregate counts only — never user transcripts, dictionaries, snippets, or prompts.",
+          "Wispbyte web UI is intentionally lean (password-gated Download APK + Admin Console); all detailed docs, media, and landing content live here on the portfolio."
+        ]
+      }
+    ],
+    stepsTitle: "How a dictation flows",
+    steps: [
+      { title: "Capture", body: "Tap or hold the floating doodle pebble to record a mono M4A clip (Android 14+ mic FGS + Android 15+ overlay gate + SilenceGateLogic)." },
+      { title: "Transcribe", body: "Pooled httpx sends validated audio (<=25 MB) to Groq whisper-large-v3-turbo, falling back to verbatim Gemini Transcribe 1 (store=False) with hallucination suppression." },
+      { title: "Protect & contextualize", body: "Exact snippets are shielded behind nonce placeholders, then paired with package-first dictionary terms, schema v2 profile rules, rolling TTL turns, and optional cursor context." },
+      { title: "Format", body: "Gemini Interactions API cleans fillers, applies Hinglish/tone rules or command mode, and returns degraded 200 OK raw text on LLM failure so takes are never lost." },
+      { title: "Insert & refine", body: "Exact snippets restore verbatim, text splices cleanly at your cursor, and the 6s Quick Pill offers Undo, Shorter, Formal, or Raw with zero STT cost." }
+    ],
+    setup: [
+      "Detailed Wispbyte deployment, custom gateway setup, Android Restricted Settings tips, and API docs live in the 9-page Vanshi Documentation Hub above.",
+      "Live Wispbyte hosts serve only the REST API, password-gated Download APK screen (#/download), and Owner Admin Console (#/admin)."
+    ],
+    reference: {
+      title: "Key API endpoints",
+      rows: [
+        { name: "GET /health", purpose: "Public gateway, STT/LLM flags, DB health, and disk free MB." },
+        { name: "POST /download/unlock", purpose: "Password check with 5 min → 30 min progressive IP lockout returning a 5-min token." },
+        { name: "POST /v1/dictate", purpose: "Full audio → STT → snippets → Gemini format → History pipeline." },
+        { name: "POST /v1/history/{id}/reformat", purpose: "Zero-STT re-tone (shorter / formal / bullets / raw)." },
+        { name: "GET /v1/stats", purpose: "Tenant-isolated word count, estimated time saved, streak, and top apps." },
+        { name: "CRUD /v1/dictionary · /profiles · /snippets", purpose: "Personal vocabulary, per-app tone profiles, and hybrid voice triggers." },
+        { name: "GET /admin/v1/overview · CRUD /admin/v1/keys", purpose: "Aggregate telemetry and key lifecycle only — zero user text." }
+      ]
+    },
+    boundaries: [
+      "Early Alpha (v0.1): expect occasional bugs, WebView clipboard fallbacks, and frequent UI redesigns.",
+      "The source repository (Aj-Niplex/vanshi) is private during Alpha and planned to be open-sourced under Apache License 2.0 after Beta v1.",
+      "Password-gated APK downloads are shared privately with trusted testers; this public portfolio intentionally omits server URLs, passwords, keys, and signing credentials.",
+      "Sensitive password/PIN/numeric fields and blocklisted banking/UPI apps are skipped automatically by Accessibility."
+    ],
+    links: [
+      { label: "Read full Vanshi docs", href: "/projects/vanshi/overview" },
+      { label: "Architecture & pipeline", href: "/projects/vanshi/architecture" },
+      { label: "Android setup & permissions", href: "/projects/vanshi/android-app" },
+      { label: "Self-hosting on Wispbyte", href: "/projects/vanshi/self-hosting" }
+    ],
+    logo: { src: "/logos/vanshi-doodle.svg", alt: "Vanshi hand-drawn speech-cloud doodle pebble mascot with blush cheeks and sparkle", plain: true },
+    share: { src: "/logos/vanshi-doodle-sheet.jpg", width: 1200, height: 800, alt: "Vanshi hand-drawn 6-pose doodle pebble sticker sheet" },
+    appCategory: "ProductivityApplication",
+    license: "https://www.apache.org/licenses/LICENSE-2.0"
+  },
+  {
     slug: "threadforge-mcp",
     name: "ThreadForge-MCP",
     tier: "tools",

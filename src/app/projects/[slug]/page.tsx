@@ -6,6 +6,8 @@ import { JsonLd } from "@/components/JsonLd";
 import { KmHub } from "@/components/km/KmHub";
 import { KmImage } from "@/components/km/KmImage";
 import { NpHub } from "@/components/np/NpHub";
+import { VanshiShowcase } from "@/components/vn/VanshiShowcase";
+import { VnHub } from "@/components/vn/VnHub";
 import { pageMeta } from "@/lib/meta";
 import { getProject, projects } from "@/lib/projects";
 import { SITE } from "@/lib/site";
@@ -18,6 +20,7 @@ const SEARCH_TITLE: Record<string, string> = {
   "niplex-harness": "NiPlex-Harness: AI agent for Discord and Telegram",
   "niplex-mcp": "NiPlex-MCP: one MCP server with 73 tools",
   "niplex-play": "NiPlex Play: AMOLED-first study YouTube client & AI tutor",
+  vanshi: "Vanshi: self-hosted Android Hinglish voice dictation",
   "threadforge-mcp": "ThreadForge-MCP: chat threads that remember",
   "rei-kun-bot": "Rei-kun-Bot: a Discord AI bot with a persona",
   "niplex-research-ai": "Niplex Research AI: a research assistant in Obsidian",
@@ -96,6 +99,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
       {p.slug === "niplex-harness" && <KmHub />}
       {p.slug === "niplex-play" && <NpHub />}
+      {p.slug === "vanshi" && (
+        <>
+          <VanshiShowcase />
+          <VnHub />
+        </>
+      )}
 
       <div className="layout-2">
         <div>
@@ -180,9 +189,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           )}
           <div className="aside-card">
             <h3>Links</h3>
-            {p.links.map((l) => (
-              <a key={l.href} href={l.href} target="_blank" rel="noreferrer">{l.label} ↗</a>
-            ))}
+            {p.links.map((l) =>
+              l.href.startsWith("/") ? (
+                <Link key={l.href} href={l.href}>{l.label} →</Link>
+              ) : (
+                <a key={l.href} href={l.href} target="_blank" rel="noreferrer">{l.label} ↗</a>
+              )
+            )}
           </div>
           <div className="aside-card">
             <h3>By</h3>

@@ -7,6 +7,7 @@ import { forks, projects, TIERS, type Project, type Tier } from "./projects";
 import { FACTS, META_DESCRIPTION, PORTFOLIOS, SITE } from "./site";
 import { getKm, KM_BASE, KM_CHAPTERS, kmUrl } from "./km/pages";
 import { getNp, NP_BASE, NP_CHAPTERS, npUrl } from "./np/pages";
+import { getVn, VN_BASE, VN_CHAPTERS, vnUrl } from "./vn/pages";
 import { mdUrl } from "./mdPath";
 import { PRIVACY, PRIVACY_LEAD, PRIVACY_UPDATED } from "./privacy";
 import type { Block, KmPage } from "./km/types";
@@ -130,7 +131,20 @@ export function npPageMarkdown(p: KmPage): string {
   return out.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
 }
 
-/** A project page. The Harness and NiPlex Play pages also list their documentation chapters. */
+/** One Vanshi documentation page. */
+export function vnPageMarkdown(p: KmPage): string {
+  const out: string[] = ["# " + p.title, ""];
+  out.push("> Page: " + abs(vnUrl(p.path)) + " · Vanshi documentation · " + p.group);
+  out.push("");
+  if (p.lead || p.summary) out.push(p.lead || p.summary, "");
+  for (const b of p.blocks) {
+    const text = blockMd(b, VN_BASE);
+    if (text) out.push(text, "");
+  }
+  return out.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
+}
+
+/** A project page. The Harness, NiPlex Play and Vanshi pages also list their documentation chapters. */
 export function projectMarkdown(p: Project): string {
   const out: string[] = ["# " + p.name, ""];
   out.push("> " + p.tagline);
@@ -172,6 +186,11 @@ export function projectMarkdown(p: Project): string {
     out.push("## Documentation", "");
     out.push("NiPlex Play has " + getNp().pages.length + " documentation pages, each also available as Markdown:", "");
     out.push(...npListing("###"));
+  }
+  if (p.slug === "vanshi") {
+    out.push("## Documentation", "");
+    out.push("Vanshi has " + getVn().pages.length + " documentation pages, each also available as Markdown:", "");
+    out.push(...vnListing("###"));
   }
   if (p.links.length) {
     out.push("## Links", "");
@@ -271,6 +290,21 @@ function npListing(level: string): string[] {
   return out;
 }
 
+function vnListing(level: string): string[] {
+  const out: string[] = [];
+  const vn = getVn();
+  for (const c of VN_CHAPTERS) {
+    const pages = c.paths.map((path) => vn.byPath.get(path)).filter((x): x is KmPage => Boolean(x));
+    if (!pages.length) continue;
+    out.push(level + " " + c.title, "");
+    for (const page of pages) {
+      out.push("- [" + page.title + "](" + docMd(VN_BASE, page.path) + "): " + page.summary);
+    }
+    out.push("");
+  }
+  return out;
+}
+
 /** The table of contents: every Markdown page, and how to ask for them. */
 export function indexMarkdown(): string {
   const out: string[] = ["# " + SITE.name + ": Markdown index", ""];
@@ -297,6 +331,8 @@ export function indexMarkdown(): string {
   out.push(...kmListing("###"));
   out.push("## NiPlex Play documentation (" + getNp().pages.length + " pages)", "");
   out.push(...npListing("###"));
+  out.push("## Vanshi documentation (" + getVn().pages.length + " pages)", "");
+  out.push(...vnListing("###"));
   return out.join("\n").trim() + "\n";
 }
 
@@ -455,6 +491,17 @@ export function mdPages(): MdPage[] {
       title: page.title + " (NiPlex Play)",
       kind: "docs",
       keywords: [page.title, ...page.keywords, "niplex play", "ishani", "lux"],
+      full: true
+    });
+  }
+  for (const page of getVn().pages) {
+    list.push({
+      path: vnUrl(page.path).slice(1),
+      canonical: vnUrl(page.path),
+      body: () => vnPageMarkdown(page),
+      title: page.title + " (Vanshi)",
+      kind: "docs",
+      keywords: [page.title, ...page.keywords, "vanshi", "hinglish", "voice dictation"],
       full: true
     });
   }

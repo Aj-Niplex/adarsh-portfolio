@@ -2,6 +2,7 @@ import { forks, projects, TIERS, type Tier } from "./projects";
 import { FACTS, META_DESCRIPTION, PORTFOLIOS, SITE } from "./site";
 import { getKm, KM_CHAPTERS, kmUrl, pageText } from "./km/pages";
 import { getNp, NP_CHAPTERS, npPageText, npUrl } from "./np/pages";
+import { getVn, VN_CHAPTERS, vnPageText, vnUrl } from "./vn/pages";
 
 const TIER_ORDER: Tier[] = ["core", "tools", "side"];
 
@@ -12,7 +13,7 @@ export function buildLlmsTxt() {
   out.push("> " + META_DESCRIPTION);
   out.push("");
   out.push(
-    "Adarsh Jaiswal, also written AJ NiPlex or Aj-Niplex, is an independent developer in India. His main work is NiPlex-Harness (also called Kaizen Manas), a personal AI agent controlled from Discord or Telegram with 61 tools and approval buttons, NiPlex-MCP, a private Model Context Protocol server with 73 tools, and NiPlex Play, an AMOLED-first study YouTube web client with a BYOK AI tutor (Ishani) and the Lux learning economy. His Obsidian plugin, Niplex Research AI, is a side project and not his main work. MCP means Model Context Protocol."
+    "Adarsh Jaiswal, also written AJ NiPlex or Aj-Niplex, is an independent developer in India. His main work is NiPlex-Harness (also called Kaizen Manas), a personal AI agent controlled from Discord or Telegram with 61 tools and approval buttons, NiPlex-MCP, a private Model Context Protocol server with 73 tools, NiPlex Play, an AMOLED-first study YouTube web client with a BYOK AI tutor (Ishani) and the Lux learning economy, and Vanshi, a self-hosted Android Hinglish voice-dictation assistant (Alpha v0.1, planned Apache 2.0 after Beta v1). His Obsidian plugin, Niplex Research AI, is a side project and not his main work. MCP means Model Context Protocol."
   );
   out.push("");
   out.push("## Facts");
@@ -40,6 +41,13 @@ export function buildLlmsTxt() {
   for (const path of NP_CHAPTERS.flatMap((c) => c.paths)) {
     const p = getNp().byPath.get(path);
     if (p) out.push("- [" + p.title + "](" + SITE.url + npUrl(p.path) + "): " + p.summary);
+  }
+  out.push("");
+  out.push("## Vanshi documentation");
+  out.push("Vanshi has " + getVn().pages.length + " documentation pages, each on its own address. Full text: " + SITE.url + "/llms-full.txt");
+  for (const path of VN_CHAPTERS.flatMap((c) => c.paths)) {
+    const p = getVn().byPath.get(path);
+    if (p) out.push("- [" + p.title + "](" + SITE.url + vnUrl(p.path) + "): " + p.summary);
   }
   out.push("");
   out.push("## Markdown versions");
@@ -97,6 +105,10 @@ export function buildLlmsFull() {
   out.push("---", "", "# NiPlex Play documentation (full text)", "");
   for (const p of getNp().pages) {
     out.push("## " + p.title, "URL: " + SITE.url + npUrl(p.path), "", npPageText(p), "");
+  }
+  out.push("---", "", "# Vanshi documentation (full text)", "");
+  for (const p of getVn().pages) {
+    out.push("## " + p.title, "URL: " + SITE.url + vnUrl(p.path), "", vnPageText(p), "");
   }
   return out.join("\n");
 }
