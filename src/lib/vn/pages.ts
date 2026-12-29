@@ -84,7 +84,7 @@ const VN_PAGES: KmPage[] = [
     path: "architecture",
     title: "Architecture & Pipeline",
     summary: "End-to-end flow from the floating doodle bubble through Wispbyte, Groq Whisper, Gemini Transcribe 1, snippets, and formatting.",
-    lead: "Every dictation follows an explicit, leak-safe pipeline tuned for low-resource self-hosting (~850 MB RAM / 35% vCPU, single Uvicorn worker, SQLite WAL).",
+    lead: "Every dictation follows an explicit, leak-safe pipeline tuned for low-resource self-hosting (~80–120 MB idle RSS, runs on 256–512 MB+ RAM, single Uvicorn worker, SQLite WAL).",
     group: "Product",
     updated: "2026-12-29",
     seeAlsoIds: ["overview", "hinglish-and-dictation", "api-reference", "custom-gateways"],
@@ -159,7 +159,7 @@ const VN_PAGES: KmPage[] = [
           ["Non-destructive insertion", "Splices into `node.text` at `textSelectionStart/End`, falls back to `450 ms` `ACTION_PASTE` with clipboard save/restore, then clipboard-only."],
           ["Send-safe Auto-Learn", "The 20s edit watcher caches the last non-empty snapshot before Send clears the field and skips diffs when length shifts by `> 40%`."],
           ["Remote Gemini cleanup", "Any fallback audio uploaded via Gemini Files API is deleted inside `finally` alongside the local temp file."],
-          ["SQLite WAL + `to_thread`", "`PRAGMA journal_mode=WAL;` plus `asyncio.to_thread` keeps History/Profiles responsive on 35% vCPU during slow dictations."]
+          ["SQLite WAL + to_thread", "`PRAGMA journal_mode=WAL;` plus `asyncio.to_thread` keeps History/Profiles responsive on low-vCPU hosts during slow dictations."]
         ]
       }
     ]
@@ -347,7 +347,7 @@ const VN_PAGES: KmPage[] = [
     path: "self-hosting",
     title: "Self-Hosting on Wispbyte",
     summary: "Python 3.12+/3.14 deployment, startup variables, safe Git auto-pull, HTTPS via Cloudflare Tunnel, backups, and password-gated APK hosting.",
-    lead: "The Vanshi backend is designed for a lean single-worker Wispbyte Python container (~80–120 MB idle RSS, SQLite WAL, zero heavy background daemons).",
+    lead: "The Vanshi backend is designed for a lean single-worker Wispbyte Python container (~80–120 MB idle RSS, runs on 256 MB+ RAM, SQLite WAL, zero heavy background daemons).",
     group: "Self-Hosting & API",
     updated: "2026-12-29",
     seeAlsoIds: ["custom-gateways", "api-reference", "architecture"],
@@ -357,11 +357,11 @@ const VN_PAGES: KmPage[] = [
       {
         t: "kv",
         rows: [
-          ["Runtime image", "Python **3.12+** (tested on Wispbyte `python_3.14` image). Target `>= 850 MB RAM / 35% vCPU`."],
-          ["`PY_FILE`", "`main.py` (root wrapper delegates cleanly to `backend/main.py`)."],
-          ["`REQUIREMENTS_FILE`", "`requirements.txt` (delegates to `backend/requirements.txt` including pure-Python `uvicorn` and `fastapi`)."],
-          ["`PY_PACKAGES`", "Leave **empty** — no manual `uvicorn` entry needed."],
-          ["`AUTO_UPDATE`", "Set to `0` when using `GITHUB_TOKEN` (built-in `backend/auto_update.py` handles safe header-authenticated fast-forward pulls and dependency reinstalls)."]
+          ["Runtime image", "Python **3.12+** (tested on Wispbyte `python_3.14` image). Lightweight: **~80–120 MB idle RSS** (`256 MB` minimum, `512 MB+` comfortable)."],
+          ["PY_FILE", "`main.py` (root wrapper delegates cleanly to `backend/main.py`)."],
+          ["REQUIREMENTS_FILE", "`requirements.txt` (delegates to `backend/requirements.txt` including pure-Python `uvicorn` and `fastapi`)."],
+          ["PY_PACKAGES", "Leave **empty** — no manual `uvicorn` entry needed."],
+          ["AUTO_UPDATE", "Set to `0` when using `GITHUB_TOKEN` (built-in `backend/auto_update.py` handles safe header-authenticated fast-forward pulls and dependency reinstalls)."]
         ]
       },
       { t: "h", text: "2. Environment variables" },
@@ -433,8 +433,8 @@ const VN_PAGES: KmPage[] = [
       {
         t: "kv",
         rows: [
-          ["`GROQ_BASE_URL`", "Trailing `/audio/transcriptions` is stripped automatically before the client appends `/audio/transcriptions`."],
-          ["`GEMINI_BASE_URL`", "Trailing `/v1` or `/v1beta` is stripped automatically so `google-genai` never sends double `/v1beta/v1beta/interactions` requests."],
+          ["GROQ_BASE_URL", "Trailing `/audio/transcriptions` is stripped automatically before the client appends `/audio/transcriptions`."],
+          ["GEMINI_BASE_URL", "Trailing `/v1` or `/v1beta` is stripped automatically so `google-genai` never sends double `/v1beta/v1beta/interactions` requests."],
           ["Required upstream paths", "Your gateway must forward native Groq `/audio/transcriptions` and native Gemini `/v1/interactions` + `/v1beta/interactions`."]
         ]
       },
