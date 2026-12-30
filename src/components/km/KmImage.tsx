@@ -72,6 +72,23 @@ export function KmModeToggle() {
   );
 }
 
+export function KmControls() {
+  return (
+    <div className="km-controls">
+      <KmModeToggle />
+      <button
+        type="button"
+        className="km-search-trigger"
+        onClick={() => window.dispatchEvent(new CustomEvent("open-docs-search"))}
+        aria-label="Search documentation"
+      >
+        <span>Search docs</span>
+        <kbd>⌘K</kbd>
+      </button>
+    </div>
+  );
+}
+
 /* ---- The picture itself ---- */
 
 // Nothing is kept after drawing: the canvas holds the pixels, and the browser's own cache keeps

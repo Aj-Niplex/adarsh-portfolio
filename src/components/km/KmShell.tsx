@@ -2,17 +2,32 @@ import type { KmPage } from "@/lib/km/types";
 import { getKm, KM_BASE, KM_CHAPTERS, kmRef, seeAlso } from "@/lib/km/pages";
 import { DocsShell, type DocsBadge, type DocsPagerLink } from "@/components/docs/DocsShell";
 import type { DocsSidebarGroup } from "@/components/docs/DocsSidebar";
-import { KmImage, KmModeToggle } from "./KmImage";
-import { KmSearch } from "./KmSearch";
+import { KmControls, KmImage } from "./KmImage";
 
 function buildGroups(): DocsSidebarGroup[] {
-  const { byPath } = getKm();
+  const { byPath, children } = getKm();
   return KM_CHAPTERS.map((c) => ({
     title: c.title,
     items: c.paths
       .map((p) => byPath.get(p))
       .filter((p): p is KmPage => Boolean(p))
-      .map((p) => ({ title: p.title, href: KM_BASE + "/" + p.path }))
+      .map((p) => {
+        const kids = (children.get(p.path) || []).filter(
+          (k) => p.path !== "architecture/settings"
+        );
+        return {
+          title: p.title,
+          href: KM_BASE + "/" + p.path,
+          hasImage: Boolean(p.image),
+          children: kids.length
+            ? kids.map((k) => ({
+                title: k.title,
+                href: KM_BASE + "/" + k.path,
+                hasImage: Boolean(k.image)
+              }))
+            : undefined
+        };
+      })
   }));
 }
 
@@ -38,12 +53,15 @@ export function KmShell({ page }: { page: KmPage }) {
   const km = getKm();
   const groups = buildGroups();
   const ordered = flatPages();
+  const rootPath = page.path.split("/")[0];
   const currentHref = KM_BASE + "/" + page.path;
-  const idx = ordered.findIndex((p) => p.href === currentHref);
+  const rootHref = KM_BASE + "/" + rootPath;
+  const idx = ordered.findIndex((p) => p.href === currentHref || p.href === rootHref);
   const prev = idx > 0 ? ordered[idx - 1] : null;
   const next = idx >= 0 && idx < ordered.length - 1 ? ordered[idx + 1] : null;
   const also = seeAlso(page).map((l) => ({ title: l.title, href: KM_BASE + "/" + l.path }));
   const ref = kmRef();
+  const isBanner = page.image?.id === "hero-manas";
 
   const badges: DocsBadge[] = [
     { label: "Private · In development", tone: "private" },
@@ -79,19 +97,16 @@ export function KmShell({ page }: { page: KmPage }) {
       next={next}
       seeAlso={also}
       image={page.image}
+      imageLayout={isBanner ? "banner" : "split"}
       renderImage={(img) => (
-        <figure className="km-fig" style={{ marginBottom: 18 }}>
+        <figure className={"km-fig" + (isBanner ? " is-banner" : " is-split")}>
           <KmImage id={img.id} alt={img.alt} priority />
           <figcaption>{img.caption}</figcaption>
         </figure>
       )}
+      renderCardImage={(img) => <KmImage id={img.id} alt={img.alt} />}
       refResolver={refResolver}
-      topSlot={
-        <div className="km-top" style={{ marginBottom: 0 }}>
-          <KmSearch />
-          <KmModeToggle />
-        </div>
-      }
+      topSlot={<KmControls />}
     />
   );
 }

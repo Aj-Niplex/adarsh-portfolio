@@ -38,6 +38,7 @@ const chapterOf = (top: string) => KM_CHAPTERS.find((c) => c.paths.includes(top)
 
 /* ---- Pictures, each tied to the one page whose content it shows ---- */
 const IMAGES: Record<string, KmImageRef> = {
+  about: { id: "hero-manas", alt: "Manas the felt axolotl sitting at a desk beside a lantern", caption: "Manas — the NiPlex-Harness (Kaizen Manas) guide mascot" },
   "about/name-and-history": { id: "manas-sheet", alt: "Manas the felt axolotl from the front, the side and the back, with three face expressions", caption: "Manas, from every side" },
   safety: { id: "safety-approval-gate", alt: "Manas pausing at a small gate with a button, waiting for a person to approve", caption: "Risky things wait for a button" },
   "safety/approval-gate": { id: "safety-approval-gate", alt: "Manas pausing at a small gate with a button, waiting for a person to approve", caption: "Risky things wait for a button" },
@@ -48,10 +49,12 @@ const IMAGES: Record<string, KmImageRef> = {
   "safety/file-protection": { id: "safety-file-protection", alt: "Manas beside a filing cabinet with a padlock", caption: "Some files cannot be changed by the agent" },
   memory: { id: "memory-notes", alt: "Manas with a small notebook and a drawer of index cards", caption: "Notes it can save and find again" },
   "memory/vault": { id: "tools-files-vault", alt: "Manas filing folders on a shelf", caption: "Notes live as plain files" },
+  skills: { id: "use-notes", alt: "Manas tending a small shelf of notebooks with a plant", caption: "Reusable markdown skills" },
   "tools/files": { id: "tools-files-vault", alt: "Manas filing folders on a shelf", caption: "Files and the vault" },
   "tools/web": { id: "tools-web", alt: "Manas holding a thread connected to a small globe", caption: "Search and read the web" },
   providers: { id: "providers-switchboard", alt: "Manas plugging a cable into a switchboard with several coloured connections", caption: "One agent, several providers" },
   routing: { id: "providers-switchboard", alt: "Manas plugging a cable into a switchboard with several coloured connections", caption: "Picking a model for each message" },
+  chat: { id: "chat-platforms", alt: "Manas holding two speech bubbles with the Discord and Telegram marks", caption: "Discord and Telegram gateways" },
   commands: { id: "commands-buttons", alt: "Manas pressing one of eight small buttons on a control desk", caption: "Slash commands" },
   "chat/discord": { id: "chat-platforms", alt: "Manas holding two speech bubbles with the Discord and Telegram marks", caption: "Discord and Telegram" },
   "chat/telegram": { id: "chat-platforms", alt: "Manas holding two speech bubbles with the Discord and Telegram marks", caption: "Discord and Telegram" },
@@ -111,6 +114,24 @@ export function getKm(): KmBuilt {
   const anchorId = (id: string) => id.replace(/[^a-z0-9_-]+/gi, "-");
   const reg = (id: string, path: string, withAnchor = true) => idPath.set(id, withAnchor ? path + "#" + anchorId(id) : path);
 
+  function formatKmProse(md: string): string {
+    const parts = md.split(/(```[\s\S]*?```)/g);
+    return parts
+      .map((chunk, idx) => {
+        if (idx % 2 === 1) return chunk;
+        // Skip inline `code` and markdown links [text](url) while formatting bare filenames/env vars.
+        return chunk.replace(
+          /(`[^`]+`|\[[^\]]+\]\([^)]+\))|(\.env\b|\b[a-zA-Z0-9_.-]+\.(?:py|json|mmd|csv|md|ya?ml|toml|txt|sh)\b|\b[A-Z][A-Z0-9]{2,}_[A-Z0-9_]+\b)/g,
+          (match, preserved: string | undefined, token: string | undefined) => {
+            if (preserved) return preserved;
+            if (!token) return match;
+            return "`" + token + "`";
+          }
+        );
+      })
+      .join("");
+  }
+
   function mdPage(file: string, path: string, extra?: { title?: string; blocks?: Block[]; image?: KmImageRef }) {
     const { meta, body } = readMd(file);
     return add(
@@ -123,7 +144,7 @@ export function getKm(): KmBuilt {
         updated: meta.updated ? String(meta.updated) : undefined,
         seeAlsoIds: (meta.see_also as string[]) || [],
         keywords: (meta.search_terms as string[]) || [],
-        blocks: [{ t: "md", text: body }, ...(extra?.blocks || [])],
+        blocks: [{ t: "md", text: formatKmProse(body) }, ...(extra?.blocks || [])],
         image: extra?.image
       },
       String(meta.id)
@@ -961,8 +982,26 @@ export function getKm(): KmBuilt {
     }
     const kids = children.get(p.path);
     if (kids && kids.length && p.path !== "commands" && p.path !== "tools/all") {
+      const tagFor = (kPath: string) =>
+        kPath.startsWith("architecture/settings/") ? "Setting"
+        : kPath.startsWith("architecture/components/") ? "Module"
+        : kPath.startsWith("use-cases/") ? "Use case"
+        : kPath.startsWith("examples/") ? "Example"
+        : kPath.startsWith("compare/") ? "Compare"
+        : kPath.startsWith("providers/") ? "Provider"
+        : kPath.startsWith("troubleshooting/") ? "Fix"
+        : undefined;
       p.blocks.push({ t: "h", text: "In this section" });
-      p.blocks.push({ t: "cards", items: kids.map((k) => ({ title: k.title, summary: k.summary, path: k.path })) });
+      p.blocks.push({
+        t: "cards",
+        items: kids.map((k) => ({
+          title: k.title,
+          summary: k.summary,
+          path: k.path,
+          ...(tagFor(k.path) ? { tag: tagFor(k.path) } : {}),
+          ...(k.image ? { image: k.image } : {})
+        }))
+      });
     }
   }
 

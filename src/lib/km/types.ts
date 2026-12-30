@@ -9,7 +9,7 @@ export type Block =
   | { t: "steps"; items: { title?: string; body: string; anchor?: string; refs?: string[] }[] }
   | { t: "convo"; turns: { who: string; text: string; extra?: string[] }[]; notice?: string[] }
   | { t: "mermaid"; code: string }
-  | { t: "cards"; items: { title: string; summary: string; path: string; tag?: string }[] }
+  | { t: "cards"; items: { title: string; summary: string; path: string; tag?: string; image?: KmImageRef }[] }
   | { t: "entries"; items: { anchor: string; title: string; body: string; meta?: string }[] }
   | { t: "note"; text: string }
   | { t: "callout"; tone: "info" | "warning" | "tip" | "standalone" | "bridge"; title?: string; text: string }

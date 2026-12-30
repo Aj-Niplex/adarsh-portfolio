@@ -36,7 +36,9 @@ export interface DocsShellProps {
   next?: DocsPagerLink | null;
   topSlot?: ReactNode;
   image?: KmImageRef;
+  imageLayout?: "banner" | "split";
   renderImage?: (img: KmImageRef) => ReactNode;
+  renderCardImage?: (img: KmImageRef) => ReactNode;
   refResolver?: (ids: string[]) => { label: string; href: string }[];
   seeAlso?: DocsPagerLink[];
 }
@@ -105,11 +107,15 @@ export function DocsShell({
   next,
   topSlot,
   image,
+  imageLayout = "banner",
   renderImage,
+  renderCardImage,
   refResolver,
   seeAlso = []
 }: DocsShellProps) {
   const headings = extractHeadings(blocks);
+  const showSplitHero = Boolean(image && renderImage && imageLayout === "split");
+  const showBannerHero = Boolean(image && renderImage && imageLayout === "banner");
 
   return (
     <div className="docs-shell">
@@ -164,30 +170,35 @@ export function DocsShell({
         />
 
         <article className="docs-main">
-          <header>
-            <h1>{title}</h1>
-            {lead ? <p className="lead">{renderDocsInline(lead)}</p> : null}
-            {updated ? (
-              <p
-                style={{
-                  fontFamily: "var(--f-mono-stack)",
-                  fontSize: "0.72rem",
-                  color: "var(--muted)",
-                  marginBottom: 18
-                }}
-              >
-                Updated {updated}
-              </p>
-            ) : null}
-          </header>
-
-          {topSlot ? <div style={{ marginBottom: 22 }}>{topSlot}</div> : null}
+          {showSplitHero ? (
+            <header className="docs-hero-split">
+              <div className="docs-hero-copy">
+                <h1>{title}</h1>
+                {lead ? <p className="lead">{renderDocsInline(lead)}</p> : null}
+                {updated ? <p className="docs-updated">Updated {updated}</p> : null}
+                {topSlot ? <div className="docs-topslot">{topSlot}</div> : null}
+              </div>
+              <div className="docs-hero-media">{renderImage?.(image!)}</div>
+            </header>
+          ) : (
+            <header>
+              <h1>{title}</h1>
+              {lead ? <p className="lead">{renderDocsInline(lead)}</p> : null}
+              {updated ? <p className="docs-updated">Updated {updated}</p> : null}
+              {topSlot ? <div className="docs-topslot">{topSlot}</div> : null}
+              {showBannerHero ? (
+                <div className="docs-hero-banner">{renderImage?.(image!)}</div>
+              ) : null}
+            </header>
+          )}
 
           <DocsBody
             blocks={blocks}
             baseUrl={baseUrl ?? hubHref}
             image={image}
             renderImage={renderImage}
+            renderCardImage={renderCardImage}
+            hideLeadImage={showSplitHero || showBannerHero}
             refResolver={refResolver}
           />
 

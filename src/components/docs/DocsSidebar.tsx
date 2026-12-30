@@ -8,6 +8,8 @@ import { DooIcon } from "@/components/doodles/DooIcon";
 export type DocsSidebarItem = {
   title: string;
   href: string;
+  hasImage?: boolean;
+  children?: { title: string; href: string; hasImage?: boolean }[];
 };
 
 export type DocsSidebarGroup = {
@@ -89,7 +91,11 @@ export function DocsSidebar({
       ) : null}
 
       {groups.map((group) => {
-        const hasActive = group.items.some((item) => normalizePath(item.href) === activePath);
+        const hasActive = group.items.some(
+          (item) =>
+            normalizePath(item.href) === activePath ||
+            Boolean(item.children?.some((ch) => normalizePath(ch.href) === activePath))
+        );
         const isClosed = Boolean(collapsed[group.title]) && !hasActive;
         return (
           <div className="docs-sidebar-group" key={group.title}>
@@ -121,15 +127,39 @@ export function DocsSidebar({
               <ul>
                 {group.items.map((item) => {
                   const isActive = normalizePath(item.href) === activePath;
+                  const childActive = Boolean(
+                    item.children?.some((ch) => normalizePath(ch.href) === activePath)
+                  );
+                  const showKids = Boolean(item.children && item.children.length > 0 && (isActive || childActive || activePath.startsWith(normalizePath(item.href) + "/")));
                   return (
                     <li key={item.href}>
                       <Link
                         href={item.href}
-                        className={"docs-sidebar-link" + (isActive ? " is-active" : "")}
+                        className={"docs-sidebar-link" + (isActive ? " is-active" : childActive ? " is-parent-active" : "")}
                         aria-current={isActive ? "page" : undefined}
                       >
                         <span>{item.title}</span>
+                        {item.hasImage ? <span className="docs-img-dot" title="Illustrated page" aria-hidden="true" /> : null}
                       </Link>
+                      {showKids && item.children ? (
+                        <ul className="docs-sidebar-sub">
+                          {item.children.map((ch) => {
+                            const chActive = normalizePath(ch.href) === activePath;
+                            return (
+                              <li key={ch.href}>
+                                <Link
+                                  href={ch.href}
+                                  className={"docs-sidebar-link is-sub" + (chActive ? " is-active" : "")}
+                                  aria-current={chActive ? "page" : undefined}
+                                >
+                                  <span>{ch.title}</span>
+                                  {ch.hasImage ? <span className="docs-img-dot" title="Illustrated page" aria-hidden="true" /> : null}
+                                </Link>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      ) : null}
                     </li>
                   );
                 })}

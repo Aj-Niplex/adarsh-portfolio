@@ -237,6 +237,8 @@ export interface DocsBodyProps {
   baseUrl?: string;
   image?: KmImageRef;
   renderImage?: (img: KmImageRef) => ReactNode;
+  renderCardImage?: (img: KmImageRef) => ReactNode;
+  hideLeadImage?: boolean;
   refResolver?: (ids: string[]) => { label: string; href: string }[];
 }
 
@@ -245,13 +247,17 @@ export function DocsBody({
   baseUrl = "",
   image,
   renderImage,
+  renderCardImage,
+  hideLeadImage = false,
   refResolver
 }: DocsBodyProps) {
   const slug = makeSlugger();
 
   return (
     <div className="docs-body">
-      {image && renderImage ? <div className="docs-lead-image">{renderImage(image)}</div> : null}
+      {!hideLeadImage && image && renderImage ? (
+        <div className="docs-lead-image">{renderImage(image)}</div>
+      ) : null}
       {blocks.map((b, i) => {
         switch (b.t) {
           case "md":
@@ -365,13 +371,25 @@ export function DocsBody({
           case "cards":
             return (
               <div className="km-cards" key={i}>
-                {b.items.map((c) => (
-                  <Link key={c.path} href={joinDocHref(baseUrl, c.path)} className="km-card">
-                    <b>{c.title}</b>
-                    <span>{c.summary}</span>
-                    {c.tag ? <small>{c.tag}</small> : null}
-                  </Link>
-                ))}
+                {b.items.map((c) => {
+                  const thumb = c.image && renderCardImage ? renderCardImage(c.image) : null;
+                  return (
+                    <Link
+                      key={c.path}
+                      href={joinDocHref(baseUrl, c.path)}
+                      className={"km-card" + (thumb ? " has-thumb" : "")}
+                    >
+                      {thumb ? <div className="km-card-thumb">{thumb}</div> : null}
+                      <div className="km-card-body">
+                        <div className="km-card-head">
+                          <b>{c.title}</b>
+                          {c.tag ? <small className="km-card-tag">{c.tag}</small> : null}
+                        </div>
+                        <span>{c.summary}</span>
+                      </div>
+                    </Link>
+                  );
+                })}
               </div>
             );
           case "entries": {
