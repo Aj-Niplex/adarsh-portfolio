@@ -8,15 +8,15 @@ export function vnUrl(path: string) {
 
 export const VN_CHAPTERS: { title: string; paths: string[] }[] = [
   {
-    title: "Product",
+    title: "Overview",
     paths: ["overview", "architecture", "hinglish-and-dictation"]
   },
   {
-    title: "Android App",
+    title: "Android Client",
     paths: ["android-app", "compatibility"]
   },
   {
-    title: "Self-Hosting & API",
+    title: "Deployment & Reference",
     paths: ["self-hosting", "custom-gateways", "api-reference", "brand-and-privacy"]
   }
 ];
@@ -24,58 +24,59 @@ export const VN_CHAPTERS: { title: string; paths: string[] }[] = [
 const VN_PAGES: KmPage[] = [
   {
     path: "overview",
-    title: "Overview & Alpha Notes",
-    summary: "Talk messy. Type clean. A cute floating doodle bubble for private English + Hinglish voice dictation on Android.",
-    lead: "Vanshi is a self-hosted, privacy-first Android voice-dictation assistant (com.niplex.vanshi) with a hand-drawn floating doodle bubble that turns rambling English and Hinglish speech into clean, app-aware text anywhere on your phone.",
-    group: "Product",
-    updated: "2026-12-29",
-    seeAlsoIds: ["architecture", "android-app", "hinglish-and-dictation", "brand-and-privacy"],
-    keywords: ["vanshi", "overview", "alpha", "hinglish", "voice dictation", "android", "doodle", "wispbyte", "apache"],
+    title: "Overview",
+    summary: "Self-hosted, multi-user Android voice dictation with English and Hinglish code-switching, per-app tone profiles, and strict tenant privacy.",
+    lead: "Vanshi (com.niplex.vanshi) is a self-hosted Android voice-dictation assistant built with Kotlin, Jetpack Compose, and a lightweight Python FastAPI backend. It pairs a floating overlay control over any keyboard with app-aware formatting, hybrid voice snippets, and isolated per-user storage.",
+    group: "Overview",
+    updated: "2026-12-30",
+    seeAlsoIds: ["architecture", "android-app", "self-hosting", "brand-and-privacy"],
+    keywords: ["vanshi", "overview", "alpha", "hinglish", "voice dictation", "android", "wispbyte", "apache"],
     blocks: [
       {
         t: "note",
-        text: "Alpha v0.1 — Expect occasional bugs and frequent UI redesigns while Vanshi evolves. The repository (Aj-Niplex/vanshi) is private during Alpha and planned to be open-sourced under Apache License 2.0 after Beta v1."
+        text: "Release stage: Alpha v0.1. Core workflows are functional, though occasional defects and interface revisions should be expected. The source repository (Aj-Niplex/vanshi) is private during Alpha and planned for public release under the Apache License 2.0 following Beta v1."
       },
-      { t: "h", text: "Why Vanshi exists" },
+      { t: "h", text: "Problem statement" },
       {
         t: "p",
-        text: "Typing long English and Hinglish thoughts on a phone keyboard is slow. Most cloud dictation apps keep your personal dictionary, tone rules, and voice history on someone else's servers — and rarely handle natural Indian English, Roman Hinglish, and per-app tone (WhatsApp vs Gmail vs Obsidian)."
+        text: "Typing long bilingual messages on mobile keyboards is slow, and most commercial dictation services retain personal dictionaries, style rules, and voice histories on third-party infrastructure. Few handle Indian English, Roman Hinglish, and context-specific tone transitions (for example, chat versus email versus structured notes) reliably."
       },
       {
         t: "p",
-        text: "Vanshi splits the job cleanly: a lean native Kotlin + Jetpack Compose floating bubble sits over your existing keyboard (Gboard or Samsung Keyboard), while audio routes straight to **your own** self-hosted Wispbyte Python server. Your phone holds only its own `vsh_` client key — never upstream Groq or Gemini secrets."
+        text: "Vanshi separates the client and inference gateway cleanly. A native Android application handles audio capture, overlay interaction, and non-destructive text insertion. All transcription and formatting execute through a backend instance you control, authenticating each device with a scoped `vsh_` client key rather than upstream provider credentials."
       },
-      { t: "h", text: "Core differentiators" },
+      { t: "h", text: "Key capabilities" },
       {
         t: "list",
         items: [
-          "**Self-hosted & multi-user private**: every phone gets its own `vsh_` key with strict SQLite tenant isolation. Even the Owner Admin Console sees aggregate counts only — never user transcripts, dictionary words, snippets, or prompts.",
-          "**English + Hinglish native**: defaults to natural Roman Hinglish (`kal milte hain office mein`), switchable per app to Devanagari script or clean English.",
-          "**App-aware tone & rolling context**: WhatsApp gets casual short replies, Gmail gets structured paragraphs, Obsidian gets Markdown checklists, and recent takes within a configurable TTL connect follow-up sentences automatically.",
-          "**Hybrid snippets + 20s Auto-Learn**: exact placeholder-protected voice triggers expand verbatim, fuzzy hints adapt naturally, and editing inserted text queues one-tap dictionary suggestions.",
-          "**Cute & tactile, never corporate**: a 7-state hand-drawn speech-cloud pebble sticker mascot in a warm Vibecode Sketchbook palette instead of a glowing robot orb."
+          "**Multi-user privacy isolation**: Every device authenticates with an independent `vsh_` key backed by strict SQLite tenant scoping (`api_key_id`). The Owner Admin Console exposes aggregate telemetry and key lifecycle controls only—never transcripts, dictionary entries, snippets, or prompts.",
+          "**First-run Setup Wizard**: Deploy on any Python 3.12+ host (including Wispbyte) and configure the Admin password, required Groq and Gemini API keys (with direct generation links below each input), and your first phone key directly in the browser.",
+          "**English and Hinglish code-switching**: Defaults to natural Roman Hinglish with per-app switches for Devanagari (preserving Roman script for URLs, emails, and identifiers) and English-only output.",
+          "**Per-app tone profiles and rolling context**: Matches formatting style to the active Android package (WhatsApp, Gmail, Obsidian, Telegram, Slack, or custom packages) and connects recent dictations within a configurable TTL.",
+          "**Hybrid voice snippets and Auto-Learn**: Exact triggers remain verbatim behind nonce placeholders; fuzzy triggers guide phrasing naturally. A 20-second post-insertion edit watcher queues dictionary suggestions for explicit review.",
+          "**Zero-build maintenance**: End users install the official pre-signed APK provided by NiPlex and connect it to their backend—no Android toolchain or keystore management is required."
         ]
       },
-      { t: "h", text: "Stack at a glance" },
+      { t: "h", text: "Technology stack" },
       {
         t: "table",
-        head: ["Layer", "Technology", "Role"],
+        head: ["Component", "Technology", "Responsibility"],
         rows: [
-          ["Android App", "Kotlin + Jetpack Compose (`minSdk 28`, `targetSdk 35`)", "7-state doodle bubble, audio capture, safe cursor splice, 6 Compose screens"],
-          ["Backend", "Python 3.12+ / 3.14 + FastAPI + SQLite WAL", "Multi-tenant gateway, quotas, encrypted overrides, APK download & Admin Console"],
-          ["Primary STT", "Groq `whisper-large-v3-turbo`", "Fast transcription with package-first prompt biasing & hallucination suppression"],
-          ["Fallback STT", "Google `gemini-transcribe-1` (`v1beta`)", "Verbatim fallback (`store=False`), inline base64 or chunked Files API cleanup"],
-          ["Formatter LLM", "Gemini Interactions API (`gemini-3.5-flash-lite`)", "Hinglish rules, snippets, dictionary, tone profile, rolling context & command mode"],
-          ["Web (Wispbyte)", "Slim zero-build ES modules", "Password-protected **Download APK** (`#/download`) & Owner **Admin Console** (`#/admin`) only"]
+          ["Android client", "Kotlin, Jetpack Compose (`minSdk 28`, `targetSdk 35`)", "Floating bubble overlay, audio capture, safe cursor insertion, six settings/history screens"],
+          ["Backend API", "Python 3.12+ / 3.14, FastAPI, SQLite WAL", "Multi-tenant gateway, Setup Wizard, quotas, encrypted secrets, Admin Console"],
+          ["Primary STT", "Groq `whisper-large-v3-turbo`", "Low-latency transcription with package-first prompt biasing and hallucination filtering"],
+          ["Fallback STT", "Google `gemini-transcribe-1` (`v1beta`)", "Verbatim fallback (`store=False`) with inline base64 or cleaned-up Files API uploads"],
+          ["Formatter LLM", "Gemini Interactions API (`gemini-3.5-flash-lite`)", "Hinglish rules, snippet protection, per-app tone profiles, rolling context, command mode"],
+          ["Hosted web UI", "Zero-build ES modules", "First-run Setup Wizard, Owner Admin Console (`#/admin`), optional APK download (`#/download`)"]
         ]
       },
-      { t: "h", text: "Where everything lives" },
+      { t: "h", text: "Documentation layout" },
       {
         t: "kv",
         rows: [
-          ["Portfolio & Full Docs", "This hub (`aj-niplex.vercel.app/projects/vanshi`) holds all landing details, guides, API reference, media, and brand specs."],
-          ["Wispbyte Host", "Kept intentionally lean — serves the REST API, password-gated **Download APK** screen, and privacy-scoped **Admin Console**."],
-          ["Repository", "`Aj-Niplex/vanshi` — private during Alpha, planned open-source under **Apache 2.0** after Beta v1."]
+          ["Portfolio documentation", "This portal hosts all architectural guides, deployment instructions, API specifications, and brand references."],
+          ["Self-hosted web surface", "The backend web UI stays intentionally minimal: Setup Wizard, Admin Console, and optional password-protected APK download."],
+          ["Source & license", "`Aj-Niplex/vanshi` — private during Alpha; planned Apache License 2.0 release after Beta v1."]
         ]
       }
     ]
@@ -83,83 +84,142 @@ const VN_PAGES: KmPage[] = [
   {
     path: "architecture",
     title: "Architecture & Pipeline",
-    summary: "End-to-end flow from the floating doodle bubble through Wispbyte, Groq Whisper, Gemini Transcribe 1, snippets, and formatting.",
-    lead: "Every dictation follows an explicit, leak-safe pipeline tuned for low-resource self-hosting (~80–120 MB idle RSS, runs on 256–512 MB+ RAM, single Uvicorn worker, SQLite WAL).",
-    group: "Product",
-    updated: "2026-12-29",
+    summary: "End-to-end audio-to-text pipeline from Android capture through validation, STT fallback, snippet shielding, formatting, and SQLite WAL persistence.",
+    lead: "Every dictation request executes through a deterministic, resource-conscious pipeline engineered for single-worker self-hosting (~80–120 MB idle RSS, 256–512 MB+ RAM, SQLite WAL).",
+    group: "Overview",
+    updated: "2026-12-30",
     seeAlsoIds: ["overview", "hinglish-and-dictation", "api-reference", "custom-gateways"],
     keywords: ["architecture", "pipeline", "diagram", "mermaid", "sqlite", "wal", "groq", "gemini", "httpx", "dictate"],
     blocks: [
-      { t: "h", text: "System diagram" },
+      { t: "h", text: "Request flow" },
       {
         t: "mermaid",
         code: `flowchart TD
-  A["Android Bubble (com.niplex.vanshi)"] -->|"M4A mono 48 kbps + X-API-Key: vsh_..."| B["Wispbyte FastAPI Backend"]
+  A["Android Client (com.niplex.vanshi)"] -->|"M4A mono 48 kbps + X-API-Key: vsh_..."| B["FastAPI Backend"]
   B --> C{"Validate audio <= 25 MB & magic bytes"}
-  C -->|"Bad / bare PCM"| X["415 / 400 (no quota charged)"]
-  C -->|"Valid audio"| D["Pooled httpx → Groq whisper-large-v3-turbo"]
+  C -->|"Invalid / unsupported PCM"| X["415 / 400 (no quota charged)"]
+  C -->|"Valid audio"| D["Pooled httpx -> Groq whisper-large-v3-turbo"]
   D -->|"Timeout / 429 / fallback"| E["Gemini Transcribe 1 (v1beta, verbatim, store=False)"]
   D --> F["Hallucination & loop filter"]
   E --> F
   F --> G["Hybrid Snippets ([[SNIP_i_nonce]] shield)"]
-  G --> H["Tenant Context (dict + schema v2 profile + TTL turns + cursor)"]
+  G --> H["Tenant Context (dictionary + profile v2 + TTL turns + cursor)"]
   H --> I["Gemini Interactions Formatter (tone / Hinglish / command)"]
   I --> J["Restore exact snippets + sanitize output"]
-  J --> K["SQLite WAL History + Daily Telemetry (no admin text)"]
-  J -->|"Inserted text"| A`
+  J --> K["SQLite WAL History + Aggregate Telemetry"]
+  J -->|"Formatted text"| A`
       },
-      { t: "h", text: "Step-by-step `POST /v1/dictate` pipeline" },
+      { t: "h", text: "Dictation pipeline stages (POST /v1/dictate)" },
       {
         t: "steps",
         items: [
           {
-            title: "Validate before charging quota",
-            body: "Form fields and audio (`<= 25 MB`) are validated before charging RPM/RPD quota. Temporary audio files are always unlinked in a `finally` block."
+            title: "Pre-quota validation",
+            body: "Form fields and audio payloads (`<= 25 MB`) are validated before charging RPM or RPD quota. Temporary files are unconditionally removed in a `finally` block."
           },
           {
-            title: "Magic-byte format sniffer",
-            body: "Detects real audio MIME from bytes rather than trusting filenames. Rejects `alaw`/`mulaw`/bare `l16` with `415`; routes `aac`/`opus`/`aiff`/`l16;rate` directly to Gemini Transcribe 1."
+            title: "Magic-byte format detection",
+            body: "Determines actual audio MIME type from file headers rather than filenames. Unsupported raw formats (`alaw`, `mulaw`, bare `l16`) return `415`; `aac`, `opus`, `aiff`, and `l16;rate` route directly to Gemini Transcribe 1."
           },
           {
-            title: "Resolve upstream keys",
-            body: "Checks for a per-user Fernet-encrypted Groq or Gemini override (`MASTER_ENCRYPTION_KEY`), otherwise falls back to the server's shared env keys."
+            title: "Provider credential resolution",
+            body: "Resolves optional per-tenant Fernet-encrypted Groq or Gemini overrides first, otherwise uses the shared server credentials configured via environment variables or the first-run Setup Wizard."
           },
           {
-            title: "Primary STT with fallback & cooldowns",
-            body: "Sends audio over a shared pooled `httpx.AsyncClient` to Groq `whisper-large-v3-turbo` with a package-first `<= 800` char prompt bias. Applies reason-aware cooldowns (honouring `fallback_on_groq_auth=false`) and falls back to `gemini-transcribe-1` (`v1beta`, `mode={\"type\":\"verbatim\"}`, `store=False`, inline base64 `< 15 MB` or Files API with `finally` delete `>= 15 MB`)."
+            title: "Primary STT and resilient fallback",
+            body: "Uploads audio over a pooled `httpx.AsyncClient` to Groq `whisper-large-v3-turbo` with a package-first prompt bias (`<= 800` chars). Applies reason-aware cooldowns (respecting `fallback_on_groq_auth=false`) and falls back to `gemini-transcribe-1` (`v1beta`, `mode={\"type\":\"verbatim\"}`, `store=False`, inline base64 `< 15 MB` or Files API with guaranteed `finally` deletion `>= 15 MB`)."
           },
           {
-            title: "Hallucination & silence suppression",
-            body: "`verbose_json` output runs through `app/hallucinations.py` to strip common Whisper phantom loops/silence phrases. Filtered or silent clips skip the LLM and History completely and record `latency_ms=0`."
+            title: "Silence and hallucination filtering",
+            body: "Transcripts pass through `app/hallucinations.py` to remove known Whisper phantom loops and silence artifacts. Filtered clips skip formatting and history storage and record `latency_ms=0`."
           },
           {
-            title: "Hybrid snippets shield",
-            body: "Longest-match exact triggers are replaced with nonce placeholders (`[[SNIP_i_nonce]]`) before the formatter sees the text, honouring `case_sensitive`, while fuzzy Hinglish hints are passed gently to the LLM."
+            title: "Hybrid snippet protection",
+            body: "Longest-match exact triggers are replaced with nonce placeholders (`[[SNIP_i_nonce]]`) before LLM formatting, honouring `case_sensitive` flags. Fuzzy Hinglish hints are supplied as contextual guidance."
           },
           {
             title: "Tenant context assembly",
-            body: "Loads package-first dictionary terms, schema v2 profile settings (`formality`, `punctuation_style`, `emoji_policy`, `hinglish_mode`, `thinking_level`), the last N turns within `context_ttl_minutes`, and optional `cursor_context` (only when `profile.use_cursor_context` is enabled)."
+            body: "Combines package-first dictionary entries, schema v2 profile parameters (`formality`, `punctuation_style`, `emoji_policy`, `hinglish_mode`, `thinking_level`), recent turns within `context_ttl_minutes`, and optional `cursor_context` (gated by `profile.use_cursor_context`)."
           },
           {
-            title: "Gemini Interactions API formatting",
-            body: "Calls `v1` GA or `v1beta` `*-latest` (auto-promoting `thinking_level` `'minimal'` → `'low'` on `gemini-4-*`). Handles command mode with fenced `<selected_text>`, Hinglish backtrack & Roman-script invariance rules, and strips `<think>`/`<thought>`, wrapping fences, or stray quotes. On LLM failure, returns degraded `200 OK` with raw transcript so a take is never lost."
+            title: "LLM formatting and degradation guard",
+            body: "Invokes the Gemini Interactions API (`v1` GA or `v1beta` `*-latest`), automatically promoting `thinking_level` `'minimal'` to `'low'` on `gemini-4-*`. Supports command mode with fenced `<selected_text>`, strips reasoning tags or wrapping fences, and returns degraded `200 OK` raw text on upstream failure so user speech is not lost."
           },
           {
-            title: "Restore, persist & prune",
-            body: "Restores exact snippets verbatim, saves History, increments dictionary/snippet usage counts, prunes expired entries when `history_retention_days > 0`, and records aggregate daily telemetry."
+            title: "Restoration, persistence, and retention",
+            body: "Restores exact snippets verbatim, writes History, increments term/snippet usage counters, enforces `history_retention_days`, and logs aggregate daily telemetry without content."
           }
         ]
       },
-      { t: "h", text: "Six Day-1 runtime guardrails" },
+      { t: "h", text: "Runtime guardrails" },
       {
         t: "kv",
         rows: [
-          ["Android 14+ Mic FGS", "`FOREGROUND_SERVICE_MICROPHONE` and `foregroundServiceType=\"microphone\"` declared so starting from a floating bubble never throws `SecurityException`."],
-          ["Android 15+ Overlay Gate", "Bubble visibility state is verified before launching the microphone foreground service."],
+          ["Android 14+ microphone FGS", "Declares `FOREGROUND_SERVICE_MICROPHONE` and `foregroundServiceType=\"microphone\"` to satisfy API 34+ background capture rules."],
+          ["Android 15+ overlay gate", "Confirms the floating overlay is visibly attached before starting the microphone foreground service."],
           ["Non-destructive insertion", "Splices into `node.text` at `textSelectionStart/End`, falls back to `450 ms` `ACTION_PASTE` with clipboard save/restore, then clipboard-only."],
-          ["Send-safe Auto-Learn", "The 20s edit watcher caches the last non-empty snapshot before Send clears the field and skips diffs when length shifts by `> 40%`."],
-          ["Remote Gemini cleanup", "Any fallback audio uploaded via Gemini Files API is deleted inside `finally` alongside the local temp file."],
-          ["SQLite WAL + to_thread", "`PRAGMA journal_mode=WAL;` plus `asyncio.to_thread` keeps History/Profiles responsive on low-vCPU hosts during slow dictations."]
+          ["Send-safe Auto-Learn", "Caches the last non-empty field snapshot before chat apps clear the input on Send and skips diffs exceeding a `40%` length change."],
+          ["Remote file cleanup", "Deletes Gemini Files API fallback uploads inside `finally` alongside local temporary audio."],
+          ["SQLite WAL + to_thread", "Enables `PRAGMA journal_mode=WAL;` and runs synchronous SDK/DB operations via `asyncio.to_thread` so read endpoints stay responsive on low-vCPU hosts."]
+        ]
+      }
+    ]
+  },
+  {
+    path: "hinglish-and-dictation",
+    title: "Hinglish, Tone Profiles & Snippets",
+    summary: "Language mode behavior, schema v2 per-package tone profiles, placeholder-protected voice snippets, Auto-Learn suggestions, and command mode.",
+    lead: "Vanshi models natural bilingual speech patterns—allowing seamless switching between English, Roman Hinglish, Devanagari script, and application-specific formatting rules.",
+    group: "Overview",
+    updated: "2026-12-30",
+    seeAlsoIds: ["architecture", "compatibility", "api-reference"],
+    keywords: ["hinglish", "devanagari", "roman", "tone profiles", "snippets", "dictionary", "auto-learn", "command mode", "context"],
+    blocks: [
+      { t: "h", text: "Language modes" },
+      {
+        t: "kv",
+        rows: [
+          ["Roman Hinglish (default)", "Renders Hindi phrases in Latin script for casual chat apps (e.g., *\"Yaar kal subah office mein milte hain, deploy check karna hai.\"*)."],
+          ["Devanagari Hinglish", "Outputs Hindi in Devanagari with normalized danda (`।` / `॥`) spacing while preserving **Roman-script invariance** for URLs, email addresses, filenames, and identifiers."],
+          ["English only", "Polishes or translates mixed-language dictation into standard English prose."]
+        ]
+      },
+      { t: "h", text: "Per-app tone profiles (schema v2)" },
+      {
+        t: "p",
+        text: "Profiles bind formatting parameters to an Android package name, falling back to `default` when no package-specific rule exists."
+      },
+      {
+        t: "table",
+        head: ["Field", "Description"],
+        rows: [
+          ["`package_name`", "Target Android package (e.g., `com.whatsapp`, `com.google.android.gm`, `md.obsidian`, or `default`)."],
+          ["`hinglish_mode`", "`roman`, `devanagari`, or `english`."],
+          ["`formality`", "Output register: casual, balanced, or formal."],
+          ["`punctuation_style`", "Minimal, standard, or strict punctuation control."],
+          ["`emoji_policy`", "Keep, minimal, or none."],
+          ["`context_ttl_minutes`", "Window during which prior dictations inform follow-up sentences."],
+          ["`use_cursor_context`", "Controls whether nearby non-sensitive text is attached for smooth mid-sentence splicing."],
+          ["`model` / `thinking_level`", "Per-package Gemini model override and thinking budget (`gemini-4-*` promotes `'minimal'` to `'low'`)."]
+        ]
+      },
+      { t: "h", text: "Hybrid voice snippets" },
+      {
+        t: "list",
+        items: [
+          "**Exact snippets**: Longest-match triggers are shielded inside `[[SNIP_i_nonce]]` tokens before LLM formatting and restored verbatim afterward. Ideal for email addresses, mailing details, links, and standard boilerplate. Supports `case_sensitive` matching.",
+          "**Fuzzy snippets**: Lightweight phrasing hints supplied to the formatter so expansions integrate naturally into surrounding grammar.",
+          "**Authoring guidance**: Prefer distinctive multi-word triggers rather than common single words (such as `next` or `okay`) to avoid accidental expansion."
+        ]
+      },
+      { t: "h", text: "Quick reformat, command mode, and Auto-Learn" },
+      {
+        t: "list",
+        items: [
+          "**Zero-STT reformatting (`POST /v1/history/{id}/reformat`)**: Re-renders any history entry as `shorter`, `formal`, `bullets`, or `raw` without re-uploading audio (`raw` bypasses the LLM entirely).",
+          "**Command mode (`mode=\"command\"`)**: Wraps highlighted text inside fenced `<selected_text>` tags so spoken instructions apply directly to the selection.",
+          "**Self-correction handling**: Mid-sentence revisions (e.g., *\"schedule it Tuesday, actually Wednesday\"*) resolve to the final stated intent.",
+          "**Auto-Learn review queue**: Monitors user edits for 20 seconds post-insertion and proposes personal dictionary additions for explicit confirmation—never auto-mutating the dictionary silently."
         ]
       }
     ]
@@ -167,135 +227,76 @@ const VN_PAGES: KmPage[] = [
   {
     path: "android-app",
     title: "Android App & Setup",
-    summary: "Installing the APK, granting permissions (incl. Android 13+ Restricted Settings), bubble gestures, Retry Queue, and the 6s Quick-Reformat pill.",
-    lead: "Vanshi (`com.niplex.vanshi`) runs on Android 9 through 15 (`minSdk 28`, `targetSdk 35`) with zero JS bridge, Encrypted DataStore + Tink storage, and 6 native Jetpack Compose screens.",
-    group: "Android App",
-    updated: "2026-12-29",
-    seeAlsoIds: ["compatibility", "overview", "hinglish-and-dictation", "brand-and-privacy"],
+    summary: "Installing the official pre-signed APK, configuring permissions, connecting to your backend, daily gestures, and native Compose screens.",
+    lead: "The Vanshi Android client (com.niplex.vanshi) targets Android 9 through 15 (minSdk 28, targetSdk 35) with native Jetpack Compose UI and Android Keystore + Tink credential encryption.",
+    group: "Android Client",
+    updated: "2026-12-30",
+    seeAlsoIds: ["compatibility", "overview", "self-hosting", "brand-and-privacy"],
     keywords: ["apk", "sideload", "permissions", "restricted settings", "accessibility", "gestures", "retry queue", "compose", "undo"],
     blocks: [
       { t: "h", text: "1. Install the official pre-signed APK" },
       {
         t: "list",
         items: [
-          "**You never need to build or sign the APK yourself.** NiPlex signs and uploads the official release build for you.",
-          "Download the pre-signed Vanshi APK from the shared download link (password-protected during Alpha with progressive `5 min` → `30 min` IP lockout on wrong attempts).",
-          "Allow installing from unknown sources if Android prompts you — then just connect it to your backend.",
-          "All official updates are signed with the same NiPlex release key, so future versions install cleanly over older APKs without losing local data."
+          "End users and self-hosters **never need to build or sign the APK**. NiPlex signs and publishes the official release artifact.",
+          "Download the pre-signed APK from the distribution link provided to you (password-protected during Alpha, with progressive `5 min` → `30 min` per-IP lockout on failed attempts).",
+          "Enable installation from unknown sources if Android prompts during sideloading.",
+          "All official releases share the same NiPlex signing key so upgrades install in place without clearing local app configuration."
         ]
       },
-      { t: "h", text: "2. Grant permissions (Setup tab)" },
+      { t: "h", text: "2. Configure required permissions" },
       {
         t: "table",
-        head: ["Permission", "Why it is needed", "OS note"],
+        head: ["Permission", "Purpose", "Platform note"],
         rows: [
           ["Microphone (`RECORD_AUDIO`)", "Captures mono M4A/AAC clips (48 kbps, 16 kHz w/ 44.1 kHz fallback)", "Android 14+ mic FGS"],
-          ["Display Over Other Apps", "Keeps the floating doodle bubble visible over Gboard/Samsung", "Required on Android 15+ before mic starts"],
-          ["Accessibility Service", "Detects active app package, hides in banking apps, splices text safely, runs 20s Auto-Learn watcher", "See Restricted Settings note below"],
-          ["Notifications", "Shows active recording indicator while mic FGS runs", "Android 13+ runtime prompt"],
-          ["Unrestricted Battery", "Prevents Xiaomi/Samsung/Vivo/Oppo OEM killers from closing the bubble", "Recommended for daily use"]
+          ["Display Over Other Apps", "Renders the floating control above Gboard or Samsung Keyboard", "Required on Android 15+ before capture"],
+          ["Accessibility Service", "Detects the active app package, hides in banking apps, splices text, tracks 20s edits", "See Restricted Settings note below"],
+          ["Notifications", "Displays the active recording foreground notification", "Android 13+ runtime permission"],
+          ["Unrestricted Battery", "Prevents aggressive OEM background killers from stopping the overlay", "Recommended on Xiaomi, Samsung, Vivo, Oppo"]
         ]
       },
       {
         t: "note",
-        text: "Android 13+ Restricted Settings: if the Accessibility toggle is greyed out after sideloading, open **Settings → Apps → Vanshi → ⋮ → Allow restricted settings**, then return to **Settings → Accessibility → Downloaded apps → Vanshi** and turn **Use Vanshi** ON (leave Shortcut OFF)."
+        text: "Android 13+ Restricted Settings: if the Accessibility switch appears disabled after sideloading, open **Settings → Apps → Vanshi → ⋮ → Allow restricted settings**, then return to **Settings → Accessibility → Downloaded apps → Vanshi** and enable **Use Vanshi** (leave Shortcut disabled)."
       },
       {
         t: "note",
-        text: "Accessibility recovery tip: if **Use Vanshi** shows ON after an app update or reboot but stops detecting apps or inserting text, toggle **Use Vanshi OFF and back ON** in Android Accessibility Settings."
+        text: "Recovery note: if **Use Vanshi** remains enabled after an update or reboot but stops detecting fields, toggle **Use Vanshi OFF and back ON** in Android Accessibility Settings."
       },
-      { t: "h", text: "3. Connect to your Wispbyte server" },
+      { t: "h", text: "3. Connect to your backend" },
       {
         t: "steps",
         items: [
-          { title: "Open Settings (Prefs)", body: "Enter your HTTPS Wispbyte server URL and the personal `vsh_` gateway key created for you in the Owner Admin Console." },
-          { title: "Save securely", body: "Tap **Save Connection**. Only the URL and `vsh_` key are saved on-device inside DataStore 1.3.0 encrypted with Android Keystore + Tink." },
-          { title: "Verify connection", body: "Go back to **Setup** and tap **Ping /health & /v1/me** to confirm reachability and authentication." },
-          { title: "Turn on the bubble", body: "Toggle **Floating Bubble ON** (or add the **Vanshi** Quick Settings tile)." }
+          { title: "Retrieve your credentials", body: "Copy your HTTPS backend URL and the `vsh_` client key generated by the Setup Wizard or Owner Admin Console." },
+          { title: "Save connection", body: "Open **Settings (Prefs)** inside Vanshi, enter the URL and `vsh_` key, and tap **Save Connection**. Credentials are encrypted on-device with DataStore 1.3.0 and Tink." },
+          { title: "Verify health and auth", body: "Open **Setup** and run **Ping /health & /v1/me** to confirm TLS connectivity and authentication." },
+          { title: "Enable the overlay", body: "Toggle **Floating Bubble ON** or add the **Vanshi** Quick Settings tile." }
         ]
       },
-      { t: "h", text: "4. Daily gestures & safety nets" },
+      { t: "h", text: "4. Interaction model and safeguards" },
       {
         t: "kv",
         rows: [
-          ["Tap bubble", "Toggle hands-free recording (tap again to finish and insert)."],
-          ["Hold bubble", "Push-to-talk — release to send immediately."],
-          ["Drag to ✕ zone", "Circular cancel target appears at the bottom; drop to discard audio safely with zero upload."],
-          ["Tap in Error state", "Retry the last failed take directly from the bubble without opening the app."],
-          ["6s Quick Pill", "Right after insertion, a compact non-focusable pill (`Undo · Shorter · Formal · Raw`) floats for ~6 seconds so you can revert or reformat with zero audio re-upload."],
-          ["Silence gate", "`SilenceGateLogic` checks takes client-side (`70 ms` windows) and drops too-short/quiet clips with \"Too quiet — try again\" so you never waste STT quota."],
-          ["Offline Retry Queue", "Failed M4A clips stay strictly on-device in **History → Offline Retry Queue** for manual Play, Retry, or Delete."]
+          ["Tap bubble", "Starts or stops hands-free recording."],
+          ["Hold bubble", "Push-to-talk capture; releasing uploads immediately."],
+          ["Drag to cancel target", "Discards the current recording locally without uploading."],
+          ["Tap in error state", "Retries the most recent failed dictation directly from the overlay."],
+          ["6-second Quick Pill", "Floats `Undo · Shorter · Formal · Raw` briefly after insertion for instant revert or zero-STT reformatting."],
+          ["On-device silence gate", "Drops overly brief or silent takes via `70 ms` energy windows before upload to conserve STT quota."],
+          ["Offline Retry Queue", "Retains failed M4A clips locally under **History → Offline Retry Queue** for manual playback, retry, or deletion."]
         ]
       },
-      { t: "h", text: "5. The 6 Compose screens" },
+      { t: "h", text: "5. Application screens" },
       {
         t: "list",
         items: [
-          "**Setup**: permission checklist, live `/health` + `/v1/me` ping, floating bubble toggle.",
-          "**History (Log)**: searchable past dictations, quick reformat (`Shorter` / `Formal` / `Bullets` / `Raw`), and on-device Offline Retry Queue.",
-          "**Dictionary**: personal words, spellings, pronunciations, and one-tap **Auto-Learn** review queue.",
-          "**App Profiles**: per-package tone rules, Hinglish mode, formality, punctuation, emoji policy, model, `thinking_level`, and context TTL.",
-          "**Snippets**: exact placeholder-shielded triggers (`case_sensitive` supported) and fuzzy Hinglish hints.",
-          "**Settings (Prefs)**: server URL, encrypted `vsh_` key, preferred STT, fallback toggles, and history retention days."
-        ]
-      }
-    ]
-  },
-  {
-    path: "hinglish-and-dictation",
-    title: "Hinglish, Tones & Snippets",
-    summary: "Roman vs Devanagari invariance, per-app tone profiles, hybrid voice snippets, Auto-Learn watcher, rolling context, and command mode.",
-    lead: "Vanshi is built around how bilingual Indian developers and students actually speak — switching fluidly between English, Hinglish, code terms, and formal emails.",
-    group: "Product",
-    updated: "2026-12-29",
-    seeAlsoIds: ["architecture", "compatibility", "api-reference"],
-    keywords: ["hinglish", "devanagari", "roman", "tone profiles", "snippets", "dictionary", "auto-learn", "command mode", "context"],
-    blocks: [
-      { t: "h", text: "English + Hinglish modes" },
-      {
-        t: "kv",
-        rows: [
-          ["Roman Hinglish (default)", "Keeps Hindi words in natural Latin script: *\"Yaar kal subah office mein milte hain, deploy check karna hai.\"*"],
-          ["Devanagari Hinglish", "Outputs Hindi in Devanagari with proper danda (`।` / `॥`) spacing while preserving **Roman-script invariance** for emails, URLs, filenames, packages, and IDs."],
-          ["English Only", "Translates or polishes mixed speech into crisp, natural English."]
-        ]
-      },
-      { t: "h", text: "Per-app tone profiles (schema v2)" },
-      {
-        t: "p",
-        text: "Every profile binds to an Android package name (plus a `default` fallback) so switching from WhatsApp to Gmail or Obsidian automatically switches tone, script, and context rules."
-      },
-      {
-        t: "table",
-        head: ["Field", "Purpose"],
-        rows: [
-          ["`package_name`", "Target Android package (e.g., `com.whatsapp`, `com.google.android.gm`, `md.obsidian`, or `default`)."],
-          ["`hinglish_mode`", "`roman`, `devanagari`, or `english`."],
-          ["`formality`", "Casual, balanced, or formal phrasing."],
-          ["`punctuation_style`", "Standard, minimal, or strict punctuation control."],
-          ["`emoji_policy`", "Keep, minimal, or none."],
-          ["`context_ttl_minutes`", "How long recent dictations remain connected (e.g., 10 or 30 minutes)."],
-          ["`use_cursor_context`", "Gates whether surrounding non-sensitive text is sent for smooth mid-sentence splicing."],
-          ["`model` / `thinking_level`", "Per-app Gemini model override and thinking level (`gemini-4-*` auto-promotes `'minimal'` → `'low'`)."]
-        ]
-      },
-      { t: "h", text: "Hybrid voice snippets" },
-      {
-        t: "list",
-        items: [
-          "**Exact snippets**: longest-match triggers swapped into nonce placeholders (`[[SNIP_i_nonce]]`) *before* Gemini runs, then restored verbatim after — ideal for emails, addresses, boilerplates, or code signatures. Supports `case_sensitive` matching.",
-          "**Fuzzy snippets**: natural Hinglish hints passed to the formatter so phrasing adapts smoothly inside a sentence.",
-          "**Trigger tip**: avoid everyday single words like `next` or `okay` so normal speech does not misfire."
-        ]
-      },
-      { t: "h", text: "Quick-reformat & command mode" },
-      {
-        t: "list",
-        items: [
-          "**Quick-reformat (`POST /v1/history/{id}/reformat`)**: transform any previous entry into `shorter`, `formal`, `bullets`, or `raw` with **zero STT cost** (`raw` skips the LLM completely).",
-          "**Command mode (`mode=\"command\"`)**: wraps selected text inside fenced `<selected_text>` tags so you can speak an edit instruction directly.",
-          "**Backtrack rule**: saying corrections mid-sentence (*\"make that Tuesday, actually Wednesday\"*) resolves cleanly to the final intent.",
-          "**Auto-Learn edit watcher**: watches edits for 20 seconds after insertion (Send-safe snapshot caching, skips `> 40%` length changes) and queues dictionary suggestions for explicit review."
+          "**Setup**: Permission checklist, connectivity/auth check, and floating overlay toggle.",
+          "**History**: Searchable dictation log, quick-reformat actions, and local Offline Retry Queue.",
+          "**Dictionary**: Personal vocabulary entries and the Auto-Learn approval queue.",
+          "**App Profiles**: Per-package tone, script mode, formality, punctuation, emoji policy, model, and context TTL.",
+          "**Snippets**: Exact placeholder-shielded triggers and fuzzy expansion hints.",
+          "**Settings**: Backend URL, encrypted `vsh_` key, preferred STT, fallback toggles, and retention period."
         ]
       }
     ]
@@ -303,117 +304,128 @@ const VN_PAGES: KmPage[] = [
   {
     path: "compatibility",
     title: "App Compatibility & Tips",
-    summary: "Tested Android apps, insertion fallbacks, IME handling, Devanagari spacing, and sensitive banking app auto-hide.",
-    lead: "Text fields behave differently across Android native apps and WebViews. Vanshi layers three safe insertion paths plus strict privacy exclusions.",
-    group: "Android App",
-    updated: "2026-12-29",
+    summary: "Verified Android applications, text-insertion fallback hierarchy, IME package resolution, and sensitive-field exclusions.",
+    lead: "Text inputs vary significantly across native widgets and embedded WebViews. Vanshi combines a three-tier insertion strategy with strict security exclusions.",
+    group: "Android Client",
+    updated: "2026-12-30",
     seeAlsoIds: ["android-app", "hinglish-and-dictation", "brand-and-privacy"],
     keywords: ["compatibility", "whatsapp", "gmail", "obsidian", "chrome", "webview", "telegram", "slack", "banking", "upi"],
     blocks: [
-      { t: "h", text: "Tested app matrix (Alpha v0.1)" },
+      { t: "h", text: "Verified app matrix (Alpha v0.1)" },
       {
         t: "table",
-        head: ["App", "Status", "Notes"],
+        head: ["Application", "Status", "Behavior"],
         rows: [
           ["WhatsApp", "Good", "Direct cursor splice or `450 ms` paste fallback; Roman Hinglish default."],
-          ["Gmail", "Good", "Structured email tone with clean paragraphs."],
-          ["Obsidian", "Good", "Markdown bullets; paste fallback if the editor ignores `ACTION_SET_TEXT`."],
-          ["Chrome WebView", "Fair", "Some web forms block `ACTION_SET_TEXT`; clipboard fallback kicks in (`Copied — no text box`)."],
-          ["Telegram", "Good", "Fast chat tone with draft preservation."],
-          ["Slack", "Good", "Concise channel updates; custom package profile supported."]
+          ["Gmail", "Good", "Structured email register with clean paragraph breaks."],
+          ["Obsidian", "Good", "Markdown checklists and notes; paste fallback if editors reject `ACTION_SET_TEXT`."],
+          ["Chrome WebView", "Fair", "Certain forms restrict `ACTION_SET_TEXT`; clipboard fallback surfaces `Copied — no text box`."],
+          ["Telegram", "Good", "Concise chat output preserving existing drafts."],
+          ["Slack", "Good", "Clear channel updates; supports custom package profiles."]
         ]
       },
-      { t: "h", text: "Insertion fallback order" },
+      { t: "h", text: "Three-tier text insertion" },
       {
         t: "steps",
         items: [
-          { title: "Direct cursor splice", body: "Reads `node.text` and splices cleanly using `textSelectionStart` / `textSelectionEnd` so mid-message dictation never wipes an existing draft." },
-          { title: "Paste fallback (450 ms)", body: "Saves the user's clipboard, pastes the formatted text via `ACTION_PASTE`, then restores the original clipboard after `450 ms`." },
-          { title: "Clipboard-only safety net", body: "If no editable box is available (or Accessibility is unavailable), copies the text safely and notifies `Copied — no text box`." }
+          { title: "Direct cursor splice", body: "Reads existing `node.text` and splices at `textSelectionStart` / `textSelectionEnd` so mid-draft dictation never overwrites prior text." },
+          { title: "Clipboard paste fallback (450 ms)", body: "Snapshots the current clipboard, executes `ACTION_PASTE`, and restores the previous clipboard content after `450 ms`." },
+          { title: "Clipboard-only fallback", body: "Copies formatted text safely when no editable field is reachable and notifies `Copied — no text box`." }
         ]
       },
-      { t: "h", text: "Smart exclusions & polish" },
+      { t: "h", text: "Safety exclusions and script handling" },
       {
         t: "list",
         items: [
-          "**Sensitive fields & banking apps**: skips password, PIN, and numeric fields and auto-hides the bubble over blocklisted banking/UPI packages.",
-          "**Keyboard-aware package detection**: `ImePackageMatcher` ensures the active keyboard package (Gboard, Samsung) never overrides the real foreground app profile.",
-          "**Devanagari danda spacing**: normalizes spacing around `।` and `॥` automatically when Devanagari output is selected.",
-          "**Roman-script invariance**: emails, URLs, filenames, and IDs stay in Roman script even in Devanagari mode."
+          "**Sensitive input protection**: Automatically skips password, PIN, and numeric fields and hides the overlay inside blocklisted banking and UPI apps.",
+          "**IME-aware resolution**: `ImePackageMatcher` prevents the active keyboard package (Gboard, Samsung Keyboard) from shadowing the foreground application profile.",
+          "**Devanagari punctuation**: Normalizes spacing around `।` and `॥` automatically in Devanagari mode.",
+          "**Roman-script invariance**: Preserves URLs, email addresses, filenames, and IDs in Latin script regardless of active output mode."
         ]
       }
     ]
   },
   {
     path: "self-hosting",
-    title: "Self-Hosting on Wispbyte",
-    summary: "Python 3.12+/3.14 deployment, startup variables, safe Git auto-pull, HTTPS via Cloudflare Tunnel, backups, and password-gated APK hosting.",
-    lead: "The Vanshi backend is designed for a lean single-worker Wispbyte Python container (~80–120 MB idle RSS, runs on 256 MB+ RAM, SQLite WAL, zero heavy background daemons).",
-    group: "Self-Hosting & API",
-    updated: "2026-12-29",
-    seeAlsoIds: ["custom-gateways", "api-reference", "architecture"],
-    keywords: ["wispbyte", "deploy", "self-hosting", "env", "python", "uvicorn", "github_token", "cloudflare tunnel", "apk"],
+    title: "Self-Hosting & One-Click Setup",
+    summary: "Deploy the lightweight Python backend on Wispbyte (or any Python 3.12+ host) and finish setup in the browser with zero manual env vars.",
+    lead: "The Vanshi backend requires only ~80–120 MB idle RSS (256 MB minimum, 512 MB+ comfortable) as a single Uvicorn worker with SQLite WAL. Self-hosters deploy the backend only and finish configuration in a 60-second browser Setup Wizard.",
+    group: "Deployment & Reference",
+    updated: "2026-12-30",
+    seeAlsoIds: ["custom-gateways", "api-reference", "android-app"],
+    keywords: ["wispbyte", "deploy", "self-hosting", "setup wizard", "env", "python", "uvicorn", "github_token", "cloudflare tunnel"],
     blocks: [
-      { t: "h", text: "1. Wispbyte startup panel settings" },
+      { t: "h", text: "1. Fast start — 60-second browser Setup Wizard (recommended)" },
+      {
+        t: "p",
+        text: "You **do not** need to configure environment variables manually to run a fresh server. Deploy the Python backend, open your server URL in a browser, and complete the guided form once:"
+      },
+      {
+        t: "steps",
+        items: [
+          { title: "Start the backend container", body: "Deploy `Aj-Niplex/vanshi` on Wispbyte (or any Python 3.12+ host) with `PY_FILE=main.py` and `REQUIREMENTS_FILE=requirements.txt`. Leave `PY_PACKAGES` empty." },
+          { title: "Open the Setup Wizard", body: "Visit `https://<your-domain>/#/admin`. Fresh instances detect that no credentials exist yet and present the **Configure Your Vanshi Server** wizard automatically." },
+          { title: "Enter required API keys", body: "Choose an Admin password (or click **Generate**), then paste your required **Groq** key (`console.groq.com/keys`) and **Gemini** key (`aistudio.google.com/apikey`). Clickable links sit directly below each input box." },
+          { title: "Launch and copy your phone key", body: "Leave **Also generate my first Android phone key (`vsh_...`)** checked and click **Save & Launch Vanshi**. Copy the one-time `vsh_` key into the pre-signed Android APK. The wizard then locks permanently (`HTTP 409`)." }
+        ]
+      },
+      {
+        t: "note",
+        text: "All Setup Wizard secrets are stored encrypted with an auto-generated `0600` Fernet key beside the SQLite database; the Admin password is stored solely as a salted PBKDF2-SHA256 hash. Rotate Groq or Gemini keys anytime inside **Admin Console → Server API Keys** with zero restart."
+      },
+      { t: "h", text: "2. Runtime requirements and Wispbyte startup panel" },
       {
         t: "kv",
         rows: [
-          ["Runtime image", "Python **3.12+** (tested on Wispbyte `python_3.14` image). Lightweight: **~80–120 MB idle RSS** (`256 MB` minimum, `512 MB+` comfortable)."],
-          ["PY_FILE", "`main.py` (root wrapper delegates cleanly to `backend/main.py`)."],
-          ["REQUIREMENTS_FILE", "`requirements.txt` (delegates to `backend/requirements.txt` including pure-Python `uvicorn` and `fastapi`)."],
-          ["PY_PACKAGES", "Leave **empty** — no manual `uvicorn` entry needed."],
-          ["AUTO_UPDATE", "Set to `0` when using `GITHUB_TOKEN` (built-in `backend/auto_update.py` handles safe header-authenticated fast-forward pulls and dependency reinstalls)."]
+          ["Runtime image", "Python **3.12+** (verified on Wispbyte `python_3.14`). Footprint: **~80–120 MB idle RSS** (`256 MB` minimum, `512 MB+` comfortable)."],
+          ["PY_FILE", "`main.py` (root entry wrapper delegating to `backend/main.py`)."],
+          ["REQUIREMENTS_FILE", "`requirements.txt` (includes pure-Python `uvicorn`, `fastapi`, and runtime dependencies)."],
+          ["PY_PACKAGES", "Leave **empty**."],
+          ["AUTO_UPDATE", "Set to `0` when using `GITHUB_TOKEN`; `backend/auto_update.py` handles authenticated fast-forward pulls and changed-package reinstalls."]
         ]
       },
-      { t: "h", text: "2. Environment variables" },
+      { t: "h", text: "3. Optional environment variable overrides" },
+      {
+        t: "p",
+        text: "Environment variables always take precedence over Setup Wizard values for automated or headless deployments."
+      },
       {
         t: "table",
-        head: ["Variable", "Required", "Purpose"],
+        head: ["Variable", "Requirement", "Purpose"],
         rows: [
-          ["`ADMIN_API_KEY`", "Yes", "Unlocks the Owner Admin Console (`#/admin`). Never store this on any phone."],
-          ["`GROQ_API_KEY`", "Yes*", "Primary fast STT key (`whisper-large-v3-turbo`)."],
-          ["`GEMINI_API_KEY`", "Yes*", "Formatter + fallback STT key (`gemini-3.5-flash-lite` / `gemini-transcribe-1`)."],
-          ["`MASTER_ENCRYPTION_KEY`", "Optional", "Fernet key required only to store encrypted per-user custom Groq/Gemini keys."],
-          ["`APK_DOWNLOAD_PASSWORD`", "Optional", "Enables password-gated `#/download` with `5 min` → `30 min` progressive IP lockout."],
-          ["`GITHUB_TOKEN`", "Optional", "Fine-grained PAT (`Contents: Read-only`) for safe HTTPS auto-pull via `GIT_CONFIG_*` header auth."],
-          ["`APP_API_KEY`", "Optional", "Optional bootstrap `vsh_` owner gateway key on a fresh DB (must differ from `ADMIN_API_KEY`)."],
-          ["`TRUST_PROXY_HEADERS`", "Optional", "Default `true` behind Cloudflare Tunnel/proxies; set `false` if exposed directly so lockout IPs cannot be spoofed."]
+          ["`ADMIN_API_KEY`", "Optional*", "Pre-locks the Owner Admin Console (`#/admin`) and disables the first-run wizard."],
+          ["`GROQ_API_KEY`", "Optional*", "Pre-configures primary STT (`whisper-large-v3-turbo`). Generate at `console.groq.com/keys`."],
+          ["`GEMINI_API_KEY`", "Optional*", "Pre-configures formatting and fallback STT. Generate at `aistudio.google.com/apikey`."],
+          ["`MASTER_ENCRYPTION_KEY`", "Optional", "Explicit Fernet key for encrypting stored provider overrides (auto-generated by wizard if unset)."],
+          ["`APK_DOWNLOAD_PASSWORD`", "Optional", "Enables password-gated `#/download` with progressive `5 min` → `30 min` IP lockout."],
+          ["`GITHUB_TOKEN`", "Optional", "Fine-grained PAT (`Contents: Read-only`) for safe HTTPS auto-pull."],
+          ["`APP_API_KEY`", "Optional", "Seeds a bootstrap `vsh_` owner key on fresh database creation."],
+          ["`TRUST_PROXY_HEADERS`", "Optional", "Defaults to `true` behind Cloudflare Tunnel/proxies; set `false` when directly exposed."]
         ]
       },
       {
         t: "code",
-        label: "Generate MASTER_ENCRYPTION_KEY once",
+        label: "Generate an explicit Fernet key (only if managing env vars manually)",
         text: "python -c \"from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())\""
       },
-      { t: "h", text: "3. Optional: Mirroring the APK (#/download)" },
+      { t: "h", text: "4. Optional: Mirroring the pre-signed APK (#/download)" },
       {
         t: "p",
-        text: "**Self-hosters only need to run the backend** — just install the official pre-signed Vanshi APK from NiPlex and paste your server URL + `vsh_` key. You do **not** need to build, sign, or upload an APK unless you want your own server to host the file for friends."
-      },
-      {
-        t: "p",
-        text: "If you do want to mirror the pre-signed APK on your instance, place it at `./data/vanshi-release.apk` (or set `APK_PATH`), or upload it remotely using your `ADMIN_API_KEY`. The backend validates ZIP magic bytes (`<= 150 MB`) and writes atomically."
+        text: "Self-hosters only need to run the backend—install the official pre-signed APK from NiPlex and connect it to your server. If you wish to mirror the pre-signed APK for trusted friends, set `APK_DOWNLOAD_PASSWORD` and upload it to `./data/vanshi-release.apk` (or via `PUT /admin/v1/apk`)."
       },
       {
         t: "code",
-        label: "Optional (maintainer / mirror): upload the pre-signed APK via Admin API",
+        label: "Optional maintainer / mirror upload (<= 150 MB, ZIP magic validated)",
         text: "curl -X PUT -H \"X-Admin-Key: $ADMIN_API_KEY\" \\\n  -F \"apk=@vanshi-release.apk\" \\\n  https://<your-domain>/admin/v1/apk"
       },
+      { t: "h", text: "5. TLS, backups, and operational hygiene" },
       {
         t: "list",
         items: [
-          "1st wrong download password locks that IP for **5 minutes**; repeat mistakes lock for **30 minutes**.",
-          "Successful unlocks return a **5-minute IP-bound** token link (max 3 GETs).",
-          "Keep `APK_DOWNLOAD_PASSWORD`, APKs, and `.env` strictly out of Git."
-        ]
-      },
-      { t: "h", text: "4. HTTPS, keepalive & backups" },
-      {
-        t: "list",
-        items: [
-          "Verify `https://<your-domain>/health` before entering the URL on a phone. If your host only gives plain `http://IP:PORT`, put **Cloudflare Tunnel** in front for free HTTPS.",
-          "Log into the Wispbyte panel at least once every **14 days** so free containers are not archived.",
-          "Back up `./data/dictation.db` regularly and store `MASTER_ENCRYPTION_KEY` separately."
+          "Always expose the backend over HTTPS (use **Cloudflare Tunnel** if your host assigns plain HTTP) so `vsh_` keys and voice audio remain encrypted in transit.",
+          "Verify `https://<your-domain>/health` before entering the URL on mobile clients.",
+          "Back up `./data/dictation.db` and `./data/.master_key` (or `MASTER_ENCRYPTION_KEY`) periodically.",
+          "On free Wispbyte containers, sign into the panel at least once every **14 days** to prevent archival."
         ]
       }
     ]
@@ -421,35 +433,35 @@ const VN_PAGES: KmPage[] = [
   {
     path: "custom-gateways",
     title: "Custom Groq & Gemini Gateways",
-    summary: "Route STT and formatting requests through your own proxy or gateway with automatic path normalization and model overrides.",
-    lead: "If you run a Cloudflare worker or custom AI router in front of Groq and Google AI Studio, Vanshi supports global base URL overrides out of the box.",
-    group: "Self-Hosting & API",
-    updated: "2026-12-29",
+    summary: "Route upstream speech-to-text and formatting traffic through custom proxies with automatic URL normalization and model overrides.",
+    lead: "Deployments sitting behind a Cloudflare Worker or unified AI router can override Groq and Gemini endpoints globally from the Setup Wizard, Admin Console, or environment variables.",
+    group: "Deployment & Reference",
+    updated: "2026-12-30",
     seeAlsoIds: ["self-hosting", "architecture", "api-reference"],
     keywords: ["gateway", "proxy", "groq_base_url", "gemini_base_url", "stt model", "v1beta", "normalization", "fallback"],
     blocks: [
-      { t: "h", text: "Configuration variables" },
+      { t: "h", text: "Endpoint and model overrides" },
       {
         t: "code",
-        label: "Example custom gateway env vars (generic placeholders)",
-        text: "GROQ_BASE_URL=https://your-gateway.example/groq/openai/v1\nGEMINI_BASE_URL=https://your-gateway.example/gemini\n\n# Optional STT model overrides:\nGROQ_STT_MODEL=whisper-large-v3-turbo\nGEMINI_STT_MODEL=gemini-transcribe-1"
+        label: "Optional custom gateway environment variables",
+        text: "GROQ_BASE_URL=https://your-gateway.example/groq/openai/v1\nGEMINI_BASE_URL=https://your-gateway.example/gemini\n\n# Optional model overrides:\nGROQ_STT_MODEL=whisper-large-v3-turbo\nGEMINI_STT_MODEL=gemini-transcribe-1"
       },
       { t: "h", text: "Automatic path normalization" },
       {
         t: "kv",
         rows: [
-          ["GROQ_BASE_URL", "Trailing `/audio/transcriptions` is stripped automatically before the client appends `/audio/transcriptions`."],
-          ["GEMINI_BASE_URL", "Trailing `/v1` or `/v1beta` is stripped automatically so `google-genai` never sends double `/v1beta/v1beta/interactions` requests."],
-          ["Required upstream paths", "Your gateway must forward native Groq `/audio/transcriptions` and native Gemini `/v1/interactions` + `/v1beta/interactions`."]
+          ["GROQ_BASE_URL", "Strips accidental trailing `/audio/transcriptions` segments before appending `/audio/transcriptions`."],
+          ["GEMINI_BASE_URL", "Strips trailing `/v1` or `/v1beta` segments so `google-genai` does not emit duplicate `/v1beta/v1beta/interactions` paths."],
+          ["Required upstream routes", "Proxies must forward native Groq `/audio/transcriptions` and native Gemini `/v1/interactions` and `/v1beta/interactions`."]
         ]
       },
-      { t: "h", text: "Fallback & cooldown behaviour" },
+      { t: "h", text: "Fallback and cooldown semantics" },
       {
         t: "list",
         items: [
-          "Per-user settings control `enable_stt_fallback` and `fallback_on_groq_auth`.",
-          "Reason-aware cooldowns temporarily skip a failing Groq endpoint so dictations stay snappy instead of timing out repeatedly.",
-          "When `fallback_on_groq_auth=false`, auth failures surface immediately instead of silently burning Gemini quota."
+          "Tenant settings expose `enable_stt_fallback` and `fallback_on_groq_auth` for fine-grained failover control.",
+          "Reason-aware cooldowns temporarily bypass an unhealthy Groq upstream to keep dictation latency predictable.",
+          "Setting `fallback_on_groq_auth=false` surfaces authentication errors directly instead of consuming Gemini fallback quota."
         ]
       }
     ]
@@ -457,108 +469,111 @@ const VN_PAGES: KmPage[] = [
   {
     path: "api-reference",
     title: "REST API Reference",
-    summary: "Complete map of public health/download endpoints, tenant-isolated /v1/* endpoints, and privacy-scoped /admin/v1/* endpoints.",
-    lead: "The Wispbyte backend serves three cleanly separated surfaces: public status/APK download, tenant-authenticated `/v1/*` (`X-API-Key: vsh_...`), and owner-only `/admin/v1/*` (`X-Admin-Key`).",
-    group: "Self-Hosting & API",
-    updated: "2026-12-29",
+    summary: "Complete specification of public health, Setup Wizard, APK download, tenant /v1/*, and privacy-scoped /admin/v1/* endpoints.",
+    lead: "The backend exposes four distinct API surfaces: public status/setup, optional password-gated APK distribution, tenant-isolated `/v1/*` (`X-API-Key: vsh_...`), and owner-only `/admin/v1/*` (`X-Admin-Key`).",
+    group: "Deployment & Reference",
+    updated: "2026-12-30",
     seeAlsoIds: ["architecture", "self-hosting", "brand-and-privacy"],
-    keywords: ["api", "rest", "endpoints", "v1", "dictate", "reformat", "stats", "admin", "download", "health"],
+    keywords: ["api", "rest", "endpoints", "setup", "v1", "dictate", "reformat", "stats", "admin", "providers", "download"],
     blocks: [
-      { t: "h", text: "Public & APK download routes" },
+      { t: "h", text: "Public, Setup Wizard, and APK endpoints" },
       {
         t: "table",
         head: ["Endpoint", "Auth", "Purpose"],
         rows: [
-          ["`GET /health`", "Public", "Gateway status, STT/LLM flags, SQLite DB health, disk free MB."],
-          ["`GET /download/status`", "Public", "APK readiness, filename, file size, and caller IP lockout countdown."],
-          ["`POST /download/unlock`", "Password", "Verifies `APK_DOWNLOAD_PASSWORD` (constant-time) and returns a 5-min IP-bound URL."],
-          ["`GET / HEAD /download/file?token=...`", "Token", "Streams the APK for a valid short-lived token (max 3 GETs, IP-bound)."]
+          ["`GET /health`", "Public", "Service status, STT/LLM flags, SQLite health, free disk space (MB), and uptime."],
+          ["`GET /setup/status`", "Public", "Non-secret bootstrap flags plus official Groq/Gemini key generation URLs."],
+          ["`POST /setup/init`", "One-time", "Atomically stores hashed admin password, encrypted Groq/Gemini keys, and optional first `vsh_` key; permanently returns `409` afterward."],
+          ["`GET /download/status`", "Public", "APK availability, file metadata, and caller IP lockout countdown."],
+          ["`POST /download/unlock`", "Password", "Constant-time verification against `APK_DOWNLOAD_PASSWORD`; issues a 5-min IP-bound URL."],
+          ["`GET / HEAD /download/file?token=...`", "Token", "Streams the APK for a valid short-lived token (IP-bound, max 3 GETs)."]
         ]
       },
-      { t: "h", text: "Tenant API (`/v1/*` — requires `vsh_` key)" },
+      { t: "h", text: "Tenant endpoints (/v1/* — X-API-Key: vsh_...)" },
       {
         t: "table",
         head: ["Endpoint", "Purpose"],
         rows: [
           ["`GET /v1/me`", "Key metadata and usage summary (quota-exempt)."],
-          ["`POST /v1/dictate`", "Full audio → STT → snippets → Gemini format → History pipeline (`mode=\"command\"` supported)."],
-          ["`GET / DELETE /v1/history`", "Search, paginate, or delete strictly your own dictations."],
-          ["`POST /v1/history/{id}/reformat`", "Reformat an entry (`shorter` / `formal` / `bullets` / `raw`) with zero STT cost."],
-          ["`GET /v1/stats`", "Tenant-isolated word totals, estimated time saved, streak, top apps, and split."],
-          ["`CRUD /v1/dictionary`", "Personal vocabulary biasing STT and formatter."],
-          ["`GET / POST / DELETE /v1/suggestions`", "Auto-Learn review queue created from quick post-insert edits."],
-          ["`CRUD /v1/profiles`", "Per-package tone, model, `thinking_level`, Hinglish mode, punctuation, emoji policy, TTL."],
-          ["`CRUD /v1/snippets`", "Exact placeholder-protected and fuzzy voice triggers."],
-          ["`GET / PUT /v1/settings`", "Defaults, preferred STT, fallback toggles, and history retention days."]
+          ["`POST /v1/dictate`", "Executes the audio → STT → snippets → formatter → History pipeline (`mode=\"command\"` supported)."],
+          ["`GET / DELETE /v1/history`", "Searches, paginates, or deletes entries owned by the authenticated key."],
+          ["`POST /v1/history/{id}/reformat`", "Re-renders an existing entry (`shorter`, `formal`, `bullets`, `raw`) with zero STT cost."],
+          ["`GET /v1/stats`", "Returns tenant-isolated word totals, estimated time saved, streak, and top apps."],
+          ["`CRUD /v1/dictionary`", "Manages personal vocabulary biasing STT and formatting."],
+          ["`GET / POST / DELETE /v1/suggestions`", "Processes Auto-Learn suggestions generated from post-insertion edits."],
+          ["`CRUD /v1/profiles`", "Configures per-package tone, model, `thinking_level`, script mode, punctuation, emoji policy, and TTL."],
+          ["`CRUD /v1/snippets`", "Manages exact placeholder-protected and fuzzy voice triggers."],
+          ["`GET / PUT /v1/settings`", "Controls default model, preferred STT, fallback toggles, and retention policy."]
         ]
       },
-      { t: "h", text: "Owner Admin API (`/admin/v1/*` — requires `ADMIN_API_KEY`)" },
+      { t: "h", text: "Owner Admin endpoints (/admin/v1/* — X-Admin-Key)" },
       {
         t: "table",
         head: ["Endpoint", "Purpose"],
         rows: [
-          ["`GET /admin/v1/overview`", "Aggregate daily counts, latency, and health only — **zero user text**."],
-          ["`CRUD /admin/v1/keys`", "Create, inspect, disable, rotate, revoke, or purge `vsh_` keys and RPM/RPD quotas."],
-          ["`PUT /admin/v1/apk`", "Optional (maintainer/mirror): atomically upload the pre-signed APK (`<= 150 MB`, ZIP magic check)."]
+          ["`GET /admin/v1/overview`", "Aggregate daily volume, latency, and health metrics only — zero user content."],
+          ["`GET / PUT /admin/v1/providers`", "Inspect masked status (`••••1234`) and rotate shared Groq/Gemini keys or gateway URLs live."],
+          ["`CRUD /admin/v1/keys`", "Create, inspect, enable/disable, rotate, revoke, or purge `vsh_` keys and RPM/RPD quotas."],
+          ["`PUT /admin/v1/apk`", "Optional (maintainer/mirror): atomically upload the pre-signed APK (`<= 150 MB`, ZIP magic validated)."]
         ]
       },
       {
         t: "note",
-        text: "Every user-scoped table includes `api_key_id NOT NULL REFERENCES api_keys(id) ON DELETE CASCADE`. Cross-tenant ID lookups always return `404`."
+        text: "All tenant tables enforce `api_key_id NOT NULL REFERENCES api_keys(id) ON DELETE CASCADE`. Cross-tenant resource lookups return `404`."
       }
     ]
   },
   {
     path: "brand-and-privacy",
-    title: "Brand Kit, Privacy & Roadmap",
-    summary: "Locked Vibecode Sketchbook palette, 7-state doodle pebble spec, privacy/security model, and path from Alpha v0.1 to Apache 2.0.",
-    lead: "Vanshi pairs a warm, honest indie visual system with strict self-hosted privacy boundaries.",
-    group: "Self-Hosting & API",
-    updated: "2026-12-29",
-    seeAlsoIds: ["overview", "api-reference", "android-app"],
+    title: "Security, Privacy & Brand System",
+    summary: "Security boundaries, data-retention guarantees, canonical visual system, and Alpha-to-Apache-2.0 release roadmap.",
+    lead: "Vanshi pairs strict self-hosted data isolation with a consistent, accessible design system documented for contributors and media releases.",
+    group: "Deployment & Reference",
+    updated: "2026-12-30",
+    seeAlsoIds: ["overview", "api-reference", "self-hosting"],
     keywords: ["brand", "palette", "typography", "mascot", "doodle", "privacy", "security", "roadmap", "apache", "license"],
     blocks: [
-      { t: "h", text: "Visual system — Vibecode Sketchbook Editorial" },
+      { t: "h", text: "Security and privacy model" },
+      {
+        t: "list",
+        items: [
+          "**No upstream secrets on mobile**: Android stores only the backend URL and a scoped `vsh_` client key encrypted with Android Keystore + Tink.",
+          "**No plaintext secrets in SQLite**: The Setup Wizard hashes Admin passwords with salted PBKDF2-SHA256 (`100,000` rounds) and encrypts provider keys via Fernet (`0600` local key file or `MASTER_ENCRYPTION_KEY`).",
+          "**Admin telemetry boundary**: `/admin/v1/*` exposes key lifecycle, quotas, masked key suffixes (`••••1234`), and aggregate counts only—never transcripts, dictionary entries, snippets, or prompts.",
+          "**Ephemeral audio handling**: Local temporary clips and remote Gemini Files API fallback uploads are deleted inside `finally` blocks.",
+          "**Redacted logging**: Exception handlers omit transcripts, keys, and raw upstream error bodies containing secrets.",
+          "**Android hardening**: Disables cloud backups (`allowBackup=false`), blocks cleartext HTTP in release builds, and skips password/PIN/numeric fields and blocklisted banking/UPI packages.",
+          "**Official maintainer signing**: NiPlex signs official release APKs via CI secrets or external/gitignored `keystore.properties`, so end users install directly without managing keystores."
+        ]
+      },
+      { t: "h", text: "Canonical visual tokens" },
       {
         t: "table",
-        head: ["Token", "Light (Hero)", "Dark"],
+        head: ["Token", "Light theme", "Dark theme"],
         rows: [
-          ["Paper Canvas", "`#FBF8F1` (subtle dot-grid)", "`#121311`"],
-          ["Card Surface", "`#FFFFFF`", "`#1B1D19`"],
-          ["Ink Charcoal / Text", "`#171614`", "`#F4F1EA`"],
-          ["Forest Teal (Primary)", "`#0F5C52`", "`#6ED2BD`"],
-          ["Coral Voice (Recording / Cheeks)", "`#E85D4A`", "`#FF8675`"],
-          ["Butter Alpha (Thinking / Badge)", "`#F7C948`", "`#F5C75B`"],
-          ["Sage Success (Inserted)", "`#1A6637`", "`#72D998`"]
+          ["Paper canvas", "`#FBF8F1` (subtle dot grid)", "`#121311`"],
+          ["Surface", "`#FFFFFF`", "`#1B1D19`"],
+          ["Ink / primary text", "`#171614`", "`#F4F1EA`"],
+          ["Primary (Forest Teal)", "`#0F5C52`", "`#6ED2BD`"],
+          ["Accent (Coral Voice)", "`#E85D4A`", "`#FF8675`"],
+          ["Highlight (Butter)", "`#F7C948`", "`#F5C75B`"],
+          ["Success (Sage)", "`#1A6637`", "`#72D998`"]
         ]
       },
       {
         t: "kv",
         rows: [
-          ["Typography", "`Newsreader` (display serif) · `Figtree` (body sans) · `Noto Sans Devanagari` (Hindi) · `JetBrains Mono` (code/status)."],
-          ["Mascot", "The **Vanshi Doodle** — plump speech-cloud pebble with a tiny bottom-left tail, curly sprout tuft, rosy cheeks, and 7 states (`idle`, `recording`, `thinking`, `inserted`, `shrunk`, `cancel`, `error`)."],
-          ["Depth & shape", "`16–24px` card radii, `999px` pills, crisp `1.5–2px` ink outlines, flat offset sticker shadows, zero blurry neon glow."]
+          ["Typography", "`Newsreader` (display) · `Figtree` (body) · `Noto Sans Devanagari` (Devanagari) · `JetBrains Mono` (code/status)."],
+          ["Mascot system", "Seven-state hand-drawn speech-cloud pebble (`idle`, `recording`, `thinking`, `inserted`, `shrunk`, `cancel`, `error`)."]
         ]
       },
-      { t: "h", text: "Privacy & security boundaries" },
-      {
-        t: "list",
-        items: [
-          "**No upstream API keys on phones**: the APK stores only `serverUrl` and a `vsh_` client key encrypted via Android Keystore + Tink.",
-          "**No covert spying in Admin Console**: `/admin/v1/*` exposes key lifecycle, quotas, masked upstream key flags (`••••1234`), and aggregate daily usage/latency telemetry — never transcripts, dictionary terms, snippets, or prompts.",
-          "**Immediate audio cleanup**: temp files are deleted in `finally` blocks; remote Gemini Files API fallback uploads are deleted immediately after transcription.",
-          "**Log redaction**: exception logs omit transcripts, API keys, and raw SDK errors carrying secrets.",
-          "**Android hardening**: `allowBackup=false`, cleartext HTTP blocked in release builds, password/PIN/numeric fields and banking/UPI apps skipped automatically.",
-          "**Official maintainer signing**: NiPlex signs all official release APKs (CI env vars or external/gitignored `keystore.properties` — never in Git) so users simply install the APK and run their backend."
-        ]
-      },
-      { t: "h", text: "Roadmap: Alpha → Beta v1 → Open Source" },
+      { t: "h", text: "Release roadmap" },
       {
         t: "steps",
         items: [
-          { title: "Alpha v0.1 (Now)", body: "Private repo `Aj-Niplex/vanshi`, password-gated sideload APK, Wispbyte backend, 7-state doodle bubble, Hinglish + per-app tone profiles, quick-reformat, and lean Admin/Download web UI." },
-          { title: "Alpha polish & testing", body: "Real-world feedback from trusted friends across Gboard, Samsung Keyboard, WhatsApp, Gmail, Obsidian, and WebViews; UI refinements and Python 3.14 CI parity." },
-          { title: "Beta v1 & Open Source", body: "Once Beta v1 stabilizes, `Aj-Niplex/vanshi` is planned to go public under the **Apache License 2.0** (preserving `NOTICE` and `CONTRIBUTING.md`)." }
+          { title: "Alpha v0.1 (current)", body: "Private repository, zero-env browser Setup Wizard, official pre-signed sideload APK, Wispbyte deployment support, Hinglish + tone profiles, and Admin Console." },
+          { title: "Beta hardening", body: "Expanded real-device compatibility testing, UI polish based on tester feedback, and Python 3.14 CI parity." },
+          { title: "Beta v1 — open source", body: "Planned public release of `Aj-Niplex/vanshi` under the **Apache License 2.0** (preserving `NOTICE` and `CONTRIBUTING.md`)." }
         ]
       }
     ]
