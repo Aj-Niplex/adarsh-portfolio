@@ -174,13 +174,14 @@ const VN_PAGES: KmPage[] = [
     seeAlsoIds: ["compatibility", "overview", "hinglish-and-dictation", "brand-and-privacy"],
     keywords: ["apk", "sideload", "permissions", "restricted settings", "accessibility", "gestures", "retry queue", "compose", "undo"],
     blocks: [
-      { t: "h", text: "1. Install the signed Alpha APK" },
+      { t: "h", text: "1. Install the official pre-signed APK" },
       {
         t: "list",
         items: [
-          "Download the signed release APK from the private Wispbyte download link shared with you (password-protected with progressive `5 min` → `30 min` IP lockout on wrong attempts).",
-          "Allow installing from unknown sources if Android prompts you.",
-          "Future builds are signed with the same permanent `RSA 2048` release key so updates install cleanly over older APKs without losing local data."
+          "**You never need to build or sign the APK yourself.** NiPlex signs and uploads the official release build for you.",
+          "Download the pre-signed Vanshi APK from the shared download link (password-protected during Alpha with progressive `5 min` → `30 min` IP lockout on wrong attempts).",
+          "Allow installing from unknown sources if Android prompts you — then just connect it to your backend.",
+          "All official updates are signed with the same NiPlex release key, so future versions install cleanly over older APKs without losing local data."
         ]
       },
       { t: "h", text: "2. Grant permissions (Setup tab)" },
@@ -384,22 +385,26 @@ const VN_PAGES: KmPage[] = [
         label: "Generate MASTER_ENCRYPTION_KEY once",
         text: "python -c \"from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())\""
       },
-      { t: "h", text: "3. Password-protected APK hosting" },
+      { t: "h", text: "3. Optional: Mirroring the APK (#/download)" },
       {
         t: "p",
-        text: "Place your signed APK at `./data/vanshi-release.apk` (or set `APK_PATH`), or upload it remotely using your `ADMIN_API_KEY`. The backend validates ZIP magic bytes (`<= 150 MB`) and writes atomically."
+        text: "**Self-hosters only need to run the backend** — just install the official pre-signed Vanshi APK from NiPlex and paste your server URL + `vsh_` key. You do **not** need to build, sign, or upload an APK unless you want your own server to host the file for friends."
+      },
+      {
+        t: "p",
+        text: "If you do want to mirror the pre-signed APK on your instance, place it at `./data/vanshi-release.apk` (or set `APK_PATH`), or upload it remotely using your `ADMIN_API_KEY`. The backend validates ZIP magic bytes (`<= 150 MB`) and writes atomically."
       },
       {
         t: "code",
-        label: "Upload a new release APK via Admin API",
-        text: "curl -X PUT -H \"X-Admin-Key: $ADMIN_API_KEY\" \\\n  -F \"apk=@app-release.apk\" \\\n  https://<your-domain>/admin/v1/apk"
+        label: "Optional (maintainer / mirror): upload the pre-signed APK via Admin API",
+        text: "curl -X PUT -H \"X-Admin-Key: $ADMIN_API_KEY\" \\\n  -F \"apk=@vanshi-release.apk\" \\\n  https://<your-domain>/admin/v1/apk"
       },
       {
         t: "list",
         items: [
           "1st wrong download password locks that IP for **5 minutes**; repeat mistakes lock for **30 minutes**.",
           "Successful unlocks return a **5-minute IP-bound** token link (max 3 GETs).",
-          "Keep `APK_DOWNLOAD_PASSWORD`, APKs, `.env`, and signing keystores strictly out of Git."
+          "Keep `APK_DOWNLOAD_PASSWORD`, APKs, and `.env` strictly out of Git."
         ]
       },
       { t: "h", text: "4. HTTPS, keepalive & backups" },
@@ -494,7 +499,7 @@ const VN_PAGES: KmPage[] = [
         rows: [
           ["`GET /admin/v1/overview`", "Aggregate daily counts, latency, and health only — **zero user text**."],
           ["`CRUD /admin/v1/keys`", "Create, inspect, disable, rotate, revoke, or purge `vsh_` keys and RPM/RPD quotas."],
-          ["`PUT /admin/v1/apk`", "Atomically upload a new signed release APK (`<= 150 MB`, ZIP magic check)."]
+          ["`PUT /admin/v1/apk`", "Optional (maintainer/mirror): atomically upload the pre-signed APK (`<= 150 MB`, ZIP magic check)."]
         ]
       },
       {
@@ -544,7 +549,7 @@ const VN_PAGES: KmPage[] = [
           "**Immediate audio cleanup**: temp files are deleted in `finally` blocks; remote Gemini Files API fallback uploads are deleted immediately after transcription.",
           "**Log redaction**: exception logs omit transcripts, API keys, and raw SDK errors carrying secrets.",
           "**Android hardening**: `allowBackup=false`, cleartext HTTP blocked in release builds, password/PIN/numeric fields and banking/UPI apps skipped automatically.",
-          "**Single-key-safe signing**: release signing reads strictly from CI env vars or external/gitignored `keystore.properties` — never committed to Git."
+          "**Official maintainer signing**: NiPlex signs all official release APKs (CI env vars or external/gitignored `keystore.properties` — never in Git) so users simply install the APK and run their backend."
         ]
       },
       { t: "h", text: "Roadmap: Alpha → Beta v1 → Open Source" },
