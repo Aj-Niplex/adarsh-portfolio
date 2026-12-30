@@ -2,12 +2,18 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DooIcon } from "@/components/doodles/DooIcon";
+import { GitHubStarButton } from "@/components/GitHubStarButton";
 import { JsonLd } from "@/components/JsonLd";
 import { KmHub } from "@/components/km/KmHub";
 import { KmImage } from "@/components/km/KmImage";
 import { NpHub } from "@/components/np/NpHub";
 import { VanshiShowcase } from "@/components/vn/VanshiShowcase";
 import { VnHub } from "@/components/vn/VnHub";
+import { getRa, RA_BASE, RA_CHAPTERS, raUrl } from "@/lib/docs/research-ai";
+import { getRk, RK_BASE, RK_CHAPTERS, rkUrl } from "@/lib/docs/reikun";
+import { getTf, TF_BASE, TF_CHAPTERS, tfUrl } from "@/lib/docs/threadforge";
+import { getGitHubStars, repoNameFromUrl } from "@/lib/githubStars";
 import { pageMeta } from "@/lib/meta";
 import { getProject, projects } from "@/lib/projects";
 import { SITE } from "@/lib/site";
@@ -21,17 +27,61 @@ const SEARCH_TITLE: Record<string, string> = {
   "niplex-mcp": "NiPlex-MCP: one MCP server with 73 tools",
   "niplex-play": "NiPlex Play: AMOLED-first study YouTube client & AI tutor",
   vanshi: "Vanshi: self-hosted Android Hinglish voice dictation",
-  "threadforge-mcp": "ThreadForge-MCP: chat threads that remember",
-  "rei-kun-bot": "Rei-kun-Bot: a Discord AI bot with a persona",
-  "niplex-research-ai": "Niplex Research AI: a research assistant in Obsidian",
-  "niplex-harness-site": "NiPlex Harness site: docs for the first release"
+  "threadforge-mcp": "ThreadForge-MCP: 12-tool GitHub-backed Gemini MCP server",
+  "rei-kun-bot": "Rei-kun-Bot: 37-command Discord AI bot on OpenRouter",
+  "niplex-research-ai": "Niplex Research AI: Obsidian research assistant (v0.1.23)",
+  "niplex-harness-site": "NiPlex Harness site: archived V1 docs"
+};
+
+const DOC_HUB_DATA: Record<string, { label: string; base: string; chapters: { title: string; items: { title: string; summary: string; href: string }[] }[] }> = {
+  "threadforge-mcp": {
+    label: "ThreadForge-MCP documentation",
+    base: TF_BASE,
+    chapters: (() => {
+      const idx = getTf();
+      return TF_CHAPTERS.map((c) => ({
+        title: c.title,
+        items: c.paths
+          .map((path) => idx.byPath.get(path))
+          .filter((pg): pg is NonNullable<typeof pg> => Boolean(pg))
+          .map((pg) => ({ title: pg.title, summary: pg.summary, href: tfUrl(pg.path) }))
+      }));
+    })()
+  },
+  "rei-kun-bot": {
+    label: "Rei-kun-Bot documentation",
+    base: RK_BASE,
+    chapters: (() => {
+      const idx = getRk();
+      return RK_CHAPTERS.map((c) => ({
+        title: c.title,
+        items: c.paths
+          .map((path) => idx.byPath.get(path))
+          .filter((pg): pg is NonNullable<typeof pg> => Boolean(pg))
+          .map((pg) => ({ title: pg.title, summary: pg.summary, href: rkUrl(pg.path) }))
+      }));
+    })()
+  },
+  "niplex-research-ai": {
+    label: "Niplex Research AI documentation",
+    base: RA_BASE,
+    chapters: (() => {
+      const idx = getRa();
+      return RA_CHAPTERS.map((c) => ({
+        title: c.title,
+        items: c.paths
+          .map((path) => idx.byPath.get(path))
+          .filter((pg): pg is NonNullable<typeof pg> => Boolean(pg))
+          .map((pg) => ({ title: pg.title, summary: pg.summary, href: raUrl(pg.path) }))
+      }));
+    })()
+  }
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const p = getProject(slug);
   if (!p) return { title: "Not found" };
-  // The tagline is written for the page, not for a search result: a title longer than about 60 characters is cut.
   const title = SEARCH_TITLE[p.slug] || p.name + ": " + p.tagline.replace(/\.$/, "");
   return pageMeta({
     title,
@@ -46,6 +96,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const p = getProject(slug);
   if (!p) notFound();
+
+  const starsMap = await getGitHubStars();
+  const repoName = repoNameFromUrl(p.repo);
+  const starCount = repoName ? starsMap[repoName] : undefined;
+  const extraHub = DOC_HUB_DATA[p.slug];
 
   const url = SITE.url + "/projects/" + p.slug;
   const graph = {
@@ -63,7 +118,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         author: { "@id": SITE.url + "/#person" },
         creator: { "@id": SITE.url + "/#person" },
         isAccessibleForFree: p.visibility === "public",
-        ...(p.repo ? { sameAs: [p.repo], license: p.license || "https://opensource.org/license/mit" } : p.license ? { license: p.license } : {})
+        ...(p.repo ? { sameAs: [p.repo] } : {}),
+        ...(p.license ? { license: p.license } : {})
       },
       {
         "@type": "BreadcrumbList",
@@ -76,6 +132,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     ]
   };
 
+  const firstDocHref = extraHub?.chapters[0]?.items[0]?.href
+    || (p.slug === "niplex-harness" ? "/projects/niplex-harness/about"
+      : p.slug === "niplex-play" ? "/projects/niplex-play/overview"
+      : p.slug === "vanshi" ? "/projects/vanshi/overview"
+      : undefined);
+
   return (
     <main className="container page">
       <JsonLd data={graph} />
@@ -83,12 +145,28 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
       <div className="page-head">
         <span className={"pill " + (p.visibility === "public" ? "pill-accent" : "")}>{p.status}</span>
+        <span className="pill">
+          <DooIcon name="check-tick-circle" size={13} aria-hidden /> Works standalone
+        </span>
         {p.tags.map((t) => <span className="pill" key={t}>{t}</span>)}
       </div>
+
       <h1>{p.name}</h1>
       <p className="lead">{p.tagline} {p.summary}</p>
 
-      <div className="stat-strip" style={{ marginTop: 28, border: "1px solid var(--border)", borderRadius: "var(--radius)", background: "var(--surface)" }}>
+      <div className="hero-actions">
+        {firstDocHref && (
+          <Link href={firstDocHref} className="btn btn-primary">
+            <DooIcon name="notebook" size={16} aria-hidden />
+            Read full docs
+          </Link>
+        )}
+        {p.repo && p.visibility === "public" && (
+          <GitHubStarButton href={p.repo} label="Star on GitHub" stars={starCount} />
+        )}
+      </div>
+
+      <div className="stat-strip stat-strip-framed">
         {p.stats.map((s) => (
           <div className="stat" key={s.label}>
             <span>{s.label}</span>
@@ -106,9 +184,31 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         </>
       )}
 
+      {extraHub && (
+        <section className="km-hub" aria-label={extraHub.label}>
+          <div className="section-head">
+            <h2>{extraHub.label}</h2>
+            <p>Full multi-chapter reference written straight from the repository source code.</p>
+          </div>
+          {extraHub.chapters.map((ch) => (
+            <div key={ch.title} className="group">
+              <h3>{ch.title}</h3>
+              <div className="km-cards">
+                {ch.items.map((item) => (
+                  <Link className="km-card" key={item.href} href={item.href}>
+                    <strong>{item.title}</strong>
+                    <span>{item.summary}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
+
       <div className="layout-2">
         <div>
-          <section className="block" style={{ borderTop: 0, paddingTop: 0 }}>
+          <section className="block block-first">
             <h2>What it does</h2>
             {p.groups.map((g) => {
               const fig = g.figure;
@@ -184,7 +284,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         <aside className="aside">
           {p.logo && (
             <div className="aside-card">
-              <Image src={p.logo.src} alt={p.logo.alt} width={240} height={p.logo.plain ? 240 : 160} style={{ width: "100%", height: "auto", borderRadius: "var(--radius)", ...(p.logo.plain ? {} : { background: "#fff" }) }} />
+              <Image
+                src={p.logo.src}
+                alt={p.logo.alt}
+                width={240}
+                height={p.logo.plain ? 240 : 160}
+                className={"aside-logo" + (p.logo.plain ? "" : " is-boxed")}
+              />
             </div>
           )}
           <div className="aside-card">

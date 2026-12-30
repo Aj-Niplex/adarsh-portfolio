@@ -89,8 +89,8 @@ function DoodleSvg({ mood }: { mood: MascotMood }) {
           <ellipse cx="39" cy="39" rx="3.2" ry="4.1" fill={INK} />
           <ellipse cx="59" cy="39" rx="3.2" ry="4.1" fill={INK} />
           <ellipse cx="49" cy="50" rx="4.6" ry="5.3" fill="#0F5C52" stroke={INK} strokeWidth="2.5" />
-          <path d="M5 31 Q0 41 5 51 M-1 26 Q-7 41 -1 56" fill="none" stroke="#0F5C52" strokeWidth="2.8" strokeLinecap="round" className="vn-wave" />
-          <path d="M92 31 Q97 41 92 51 M98 26 Q104 41 98 56" fill="none" stroke="#F7C948" strokeWidth="2.8" strokeLinecap="round" className="vn-wave" />
+          <path d="M5 31 Q0 41 5 51 M-1 26 Q-7 41 -1 56" fill="none" stroke="#0F5C52" strokeWidth="2.8" strokeLinecap="round" />
+          <path d="M92 31 Q97 41 92 51 M98 26 Q104 41 98 56" fill="none" stroke="#F7C948" strokeWidth="2.8" strokeLinecap="round" />
         </>
       )}
 
@@ -126,8 +126,8 @@ function DoodleSvg({ mood }: { mood: MascotMood }) {
         <>
           <path d="M34 42 Q39 35 44 42 M54 42 Q59 35 64 42" fill="none" stroke={INK} strokeWidth="3.1" strokeLinecap="round" />
           <path d="M43 47 Q49 56 55 47 Z" fill="#E85D4A" stroke={INK} strokeWidth="2.3" strokeLinejoin="round" />
-          <path d="M8 15 L10 21 L16 23 L10 25 L8 31 L6 25 L0 23 L6 21 Z" fill="#F7C948" stroke={INK} strokeWidth="1.6" className="vn-spark" />
-          <path d="M92 10 L93.5 14.5 L98 16 L93.5 17.5 L92 22 L90.5 17.5 L86 16 L90.5 14.5 Z" fill="#E85D4A" stroke={INK} strokeWidth="1.5" className="vn-spark" />
+          <path d="M8 15 L10 21 L16 23 L10 25 L8 31 L6 25 L0 23 L6 21 Z" fill="#F7C948" stroke={INK} strokeWidth="1.6" />
+          <path d="M92 10 L93.5 14.5 L98 16 L93.5 17.5 L92 22 L90.5 17.5 L86 16 L90.5 14.5 Z" fill="#E85D4A" stroke={INK} strokeWidth="1.5" />
         </>
       )}
 
@@ -289,7 +289,7 @@ export function VanshiShowcase() {
             controls
             playsInline
             preload="metadata"
-            poster="/media/vanshi-launch.gif"
+            poster="/media/vanshi-poster.jpg"
             aria-label="Vanshi Alpha v0.1 60-second launch film"
           >
             <source src="/media/vanshi-launch.mp4" type="video/mp4" />
@@ -306,13 +306,15 @@ export function VanshiShowcase() {
           <div className="vn-sheet-wrap">
             <Image
               src="/logos/vanshi-doodle-sheet.jpg"
-              alt="Hand-drawn 6-pose Vanshi Doodle Pebble sticker sheet showing idle, listening, thinking, inserted, sleepy, and cancel moods"
+              alt="Hand-drawn 6-pose Vanshi Doodle Pebble sticker sheet (idle, listening, thinking, inserted, sleepy, and cancel); the 7th error state is rendered live in SVG above"
               width={720}
               height={480}
               className="vn-sheet-img"
             />
           </div>
-          <figcaption>Original hand-drawn reference poses from the locked <code>brand/</code> identity kit.</figcaption>
+          <figcaption>
+            Original 6-pose reference art from the locked <code>brand/</code> identity kit. The 7th <code>error</code> state is rendered live in SVG above (7 states total).
+          </figcaption>
         </figure>
       </div>
     </section>

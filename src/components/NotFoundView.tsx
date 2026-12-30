@@ -4,6 +4,7 @@ import { Cat } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { didYouMean } from "@/lib/didYouMean";
+import { DooIcon } from "./doodles/DooIcon";
 import { LottiePlayer } from "./LottiePlayer";
 
 export function NotFoundView({ routes }: { routes: string[] }) {
@@ -34,8 +35,16 @@ export function NotFoundView({ routes }: { routes: string[] }) {
           </p>
         )}
         <div className="hero-actions notfound-actions">
-          <Link href="/" className="btn btn-primary">Back to the homepage</Link>
-          <Link href="/projects" className="btn">See the projects</Link>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => window.dispatchEvent(new CustomEvent("open-docs-search"))}
+          >
+            <DooIcon name="search-default" size={16} aria-hidden />
+            Search docs (⌘K)
+          </button>
+          <Link href="/" className="btn">Back to homepage</Link>
+          <Link href="/projects" className="btn">See projects</Link>
         </div>
       </div>
     </main>

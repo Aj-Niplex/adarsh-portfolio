@@ -25,6 +25,7 @@ export type Project = {
   appCategory: string;
   repo?: string;
   license?: string;
+  docsBase?: string;
 };
 
 export const TIERS: Record<Tier, { title: string; blurb: string }> = {
@@ -42,7 +43,7 @@ export const projects: Project[] = [
     status: "Private · In development",
     tagline: "A personal AI agent you run from Discord or Telegram.",
     summary:
-      "Also known as Kaizen Manas, with the agent itself named Manas. The name joins kaizen (continuous improvement) and manas (Sanskrit for mind), and replaced NiPlex Harness on 17 September 2026. One Python process built for a single owner and for free hosts with no PC, so your phone is the control panel. It keeps notes, searches the web and runs Python in a resource-limited sandbox, and it stops at approval buttons before anything risky. The current source is private; this page describes what it does. An older public snapshot is on GitHub.",
+      "Also known as Kaizen Manas, with the agent itself named Manas. The name joins kaizen (continuous improvement) and manas (Sanskrit for mind), and replaced NiPlex Harness on 17 September 2026. One standalone Python process built for a single owner and for free hosts with no PC, so your phone is the control panel. It keeps notes, searches the web and runs Python in a resource-limited sandbox, and it stops at approval buttons before anything risky. The source repository is private; this page and its documentation hub are built from the recorded commit snapshot.",
     tags: ["Python", "Discord", "Telegram", "Sandbox", "Agents"],
     stats: [
       { label: "Tools", value: "61: 56 in 13 groups, 5 always on" },
@@ -129,19 +130,24 @@ export const projects: Project[] = [
       ]
     },
     boundaries: [
-      "It is a personal harness for one owner, not a hosted multi-user service.",
+      "It is a personal standalone harness for one owner, not a hosted multi-user service.",
       "The approval gate, file protection, content screening and secret removal are checks that catch real mistakes. They are not a security boundary. The real boundary is the host or container it runs in.",
       "The built-in sandbox is a limited subprocess on the same host, not a container or a virtual machine. An external sandbox service can be used instead.",
       "Sub-agents are named trackers for a sub-goal, not separate running agents.",
       "Connecting outside MCP servers is scaffolding only and is not yet part of the agent loop.",
       "Semantic memory search needs a Google key and falls back to keyword search without one.",
       "Merged features are in the private main branch; a bot has them only after it updates and restarts.",
-      "The current source is private and the public repository is an older snapshot, so the snapshot does not match everything on this page."
+      "The source repository is private and no public GitHub snapshot is currently live."
     ],
-    links: [{ label: "Older public snapshot on GitHub", href: "https://github.com/Aj-Niplex/NiPlex-Harness" }],
+    links: [
+      { label: "Read full documentation", href: "/projects/niplex-harness/about" },
+      { label: "Architecture & message flow", href: "/projects/niplex-harness/architecture" },
+      { label: "Safety model", href: "/projects/niplex-harness/safety" }
+    ],
     logo: { src: "/logos/kaizen-manas.webp", alt: "Manas, the Kaizen Manas mascot: a purple axolotl plush wearing a teal harness", plain: true },
     share: { src: "/logos/kaizen-manas-share-wide.jpg", width: 1200, height: 630, alt: "Manas, the Kaizen Manas mascot, waving" },
-    appCategory: "DeveloperApplication"
+    appCategory: "DeveloperApplication",
+    docsBase: "/projects/niplex-harness"
   },
   {
     slug: "niplex-mcp",
@@ -164,7 +170,7 @@ export const projects: Project[] = [
         title: "73 tools in seven groups",
         items: [
           "GitHub, 38 tools: repositories, files, branches, commits, issues, pull requests, CI status and code search.",
-          "ThreadForge chat, 12 tools: persistent multi-model threads and shared artifacts, proxied from ThreadForge-MCP.",
+          "ThreadForge chat, 12 tools: persistent multi-model threads and shared artifacts, optionally proxied from ThreadForge-MCP.",
           "Remote files, 8 tools: list, read, write, rename, search and delete files on a remote host over SFTP.",
           "Web and video, 5 tools: web search with fallbacks, page reading, and YouTube search, details and stats.",
           "Sandboxes, 4 tools: run code in two cloud sandboxes through one interface.",
@@ -196,7 +202,7 @@ export const projects: Project[] = [
       "Security details are reported by the owner. They are not an independent audit.",
       "Staged tools for other providers exist in the codebase but are not exposed."
     ],
-    links: [{ label: "ThreadForge-MCP (the public chat server it proxies)", href: "https://github.com/Aj-Niplex/ThreadForge-MCP" }],
+    links: [{ label: "ThreadForge-MCP (optional bridge)", href: "https://github.com/Aj-Niplex/ThreadForge-MCP" }],
     appCategory: "DeveloperApplication"
   },
   {
@@ -204,104 +210,105 @@ export const projects: Project[] = [
     name: "NiPlex Play",
     tier: "core",
     visibility: "public",
-    status: "Live · Source-Available",
+    status: "Live v1.3.1 · Source-Available",
     tagline: "An AMOLED-first, ad-free YouTube web client built for focused study.",
     summary:
-      "A mobile-first Next.js 14 PWA that strips out ads and Shorts clutter, adds RVX Extended playback controls, bundles an optional bring-your-own-key AI tutor (Ishani) with WatchGuard secret scanning, and rewards active learning through a non-monetary Lux economy. Works out of the box in zero-key Guest Mode with optional Supabase cloud profiles. Source-available for free personal self-hosting, not MIT or open-source.",
+      "A mobile-first Next.js 14.2.28 PWA running live at niplex-play.vercel.app (v1.3.1). Strips out ads and Shorts clutter, adds RVX Extended playback controls, bundles an optional BYOK AI tutor (Ishani) with a stateless /api/ai/proxy (SSRF blocklist + direct-browser fallback), and rewards active learning through a non-monetary Lux economy. Works standalone in zero-key Guest Mode with optional Supabase cloud profiles. The public GitHub repo currently publishes docs, config and icons only (10 files; app source not yet uploaded).",
     tags: ["Next.js 14", "TypeScript", "AMOLED PWA", "BYOK AI", "Source-Available"],
     stats: [
+      { label: "Live build", value: "v1.3.1 (15 routes)" },
       { label: "Zero-key mode", value: "Guest local, zero 401s" },
-      { label: "Ishani tools", value: "6 on-demand categories" },
-      { label: "Marketplace", value: "31 perks, 12 themes" },
+      { label: "Marketplace", value: "28 owned-pool perks (30 cards)" },
       { label: "License", value: "Source-Available v1.0" }
     ],
     groups: [
       {
         title: "AMOLED interface & RVX controls",
         items: [
-          "Pure #000000 AMOLED canvas with #0B0B0E and #0D0D11 surfaces, mobile-first 5-slot bottom navigation and native App Font (Roboto, Inter, System, Serif, Mono) plus Text Size (85%–125%) controls.",
-          "Ad-Free Shield locked ON, SponsorBlock auto-skip, Return YouTube Dislike counts, Ambient Mode, Floating MiniPlayer, sticky mobile /watch player and Shorts/keyword/view filters.",
-          "Study tools built into playback: A/B Loop, Study Speed Bar, Pomodoro focus blocks, audio-only mode and Android Open in YouTube handoff (defaults to app.rvx.android.youtube with a gated package override)."
+          "Pure #000000 AMOLED canvas with #0B0B0E and #0D0D11 surfaces, mobile-first 5-slot bottom navigation and App Font / Text Size controls.",
+          "Ad-Free Shield locked ON, SponsorBlock auto-skip, Return YouTube Dislike counts, Ambient Mode, Floating MiniPlayer, sticky mobile /watch?v=<id> player and Shorts/keyword/view filters.",
+          "Study tools built into playback: A/B Loop, Study Speed Bar, Pomodoro focus blocks, audio-only mode, touch/keyboard shortcuts and Android Open in YouTube handoff (defaults to app.rvx.android.youtube)."
         ]
       },
       {
-        title: "Ishani AI & WatchGuard",
+        title: "Ishani AI & /api/ai/proxy",
         items: [
-          "Bring your own Google Gemini API key or OpenAI-compatible gateway. Keys stay in browser localStorage and route through a stateless /api/ai/proxy that never stores or logs them.",
-          "WatchGuard scans prompts and tool arguments for leaked keys or tokens before anything leaves the browser.",
-          "On-demand client tools across 6 categories (docs, settings, lux, video, library, nav) with up to 3 tool rounds, Tool Trace pills and explicit user-confirmed action cards — never auto-spending Lux or auto-switching professions.",
-          "Rich Markdown with source citations, copyable tables, Mermaid and sanitized SVG diagrams with 50%–400% pinch/pan/zoom/fullscreen, and plain-text TTS with offline Device Voice fallback."
+          "Bring your own Google Gemini API key or OpenAI-compatible /v1 gateway. Keys stay in browser localStorage and route via stateless /api/ai/proxy with an SSRF blocklist and direct-browser fallback.",
+          "Optional Chat History server vs browser toggle, Controlled/Auto modes, multimodal photo/link input, WatchGuard secret scanning and explicit user-confirmed action cards.",
+          "Rich Markdown with source citations, copyable tables, Mermaid (via CDN) and sanitized SVG diagrams with zoom/fullscreen, and plain-text TTS with offline Device Voice fallback."
         ]
       },
       {
         title: "Lux learning economy & Weekly Inspection",
         items: [
-          "Zero real money and zero pay-to-win. Hard-mode student caps (18 Lux/day passive, 150 Lux/day active) reward AI and zero-key quizzes, flashcards, concept maps, study notes and Pomodoro blocks over passive binge-watching.",
-          "14-day rolling FIFO lot expiry drains soonest-expiring lots first when spending while Rank (Curious to Archon) never drops. All weekly cycles reset Sunday 00:00 IST.",
-          "Weekly Clean-History Inspection checks dual 80% History Quality and 80% Lesson Completion thresholds (excluding music) for Scholar Pass (+80), Honors (+150) and Valedictorian (+250) bonuses.",
-          "31-perk Marketplace with 12 AMOLED themes, utility passes, identity badges, 8 Trophy Case badges, Daily Trio, Weekend Study Sprint and Quiz-Gated Scholar Capsule."
+          "Zero real money and zero pay-to-win. Passive anti-cheat tracks visible, unmuted, deduplicated 10s segments with single-tab locking (Shorts <2m run in practice mode).",
+          "Standard Daily Check-In pays +5 to +15 Lux (Day 1–5+ multiplier). 14-day rolling FIFO lot expiry drains soonest-expiring lots first; all weekly cycles reset Sunday 00:00 IST.",
+          "Weekly Clean-History Inspection checks dual 80% thresholds (excluding music) for Scholar Pass (+80), Honors (+150) and Valedictorian (+250) bonuses.",
+          "Live /rewards shows 28 owned-pool perks (30 rendered cards: 6 Utility, 11 Themes, 4 Identity, 9 Ishani AI Packs), 8 Trophy Case badges, Daily Trio and Quiz-Gated Scholar Capsule."
         ]
       }
     ],
     stepsTitle: "How a session works",
     steps: [
-      { title: "Open", body: "Start straight in zero-key Guest Mode with no login, or sign in to a Supabase-backed multi-profile setup." },
-      { title: "Watch", body: "Stream public YouTube media via youtubei.js (with Piped/Invidious fallback), SponsorBlock skips and study playback controls." },
-      { title: "Ask Ishani", body: "Optional BYOK assistant answers questions on the active video, draws zoomable diagrams or runs guarded client tools." },
+      { title: "Open", body: "Start straight in zero-key Guest Mode with no login, or sign in to an optional BYO Supabase profile." },
+      { title: "Watch", body: "Stream public YouTube media via youtubei.js ^10.5.0 (with Piped/Invidious/oEmbed race and youtube-nocookie.com fallback), SponsorBlock skips and study playback controls." },
+      { title: "Ask Ishani", body: "Optional BYOK assistant answers questions on the active video, draws diagrams or runs guarded client tools." },
       { title: "Prove recall", body: "Complete quizzes, flashcards, notes or Pomodoro blocks to earn Lux and pass the Sunday 00:00 IST Weekly Inspection." },
-      { title: "Customise", body: "Spend expiring Lux lots in the 31-perk Marketplace on AMOLED themes, utility passes and badges." }
+      { title: "Customise", body: "Spend expiring Lux lots in the Marketplace on AMOLED themes, utility passes and badges." }
     ],
     setup: [
-      "Clone https://github.com/Aj-Niplex/niplex-play and run npm install then npm run dev (opens on http://localhost:2112).",
-      "No API keys or database are needed for Guest Mode and offline self-check quizzes.",
-      "Optional: add a Gemini or OpenAI-compatible key in Settings for Ishani, or NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY for cloud profiles."
+      "Note: Aj-Niplex/niplex-play currently hosts 10 docs, config and icon files only (no src/ or supabase/ migrations yet), so cloning and running npm run dev will not start the app today.",
+      "Use the live deployment at https://niplex-play.vercel.app immediately in zero-key Guest Mode (no login or API key needed).",
+      "When self-hosting the full source, .env.example lists 11 optional environment variables covering Supabase, Piped, AI gateway/model, Gemini and Google OAuth — see the Self-Hosting docs chapter."
     ],
     reference: {
-      title: "Key routes",
+      title: "Key live routes (15 total)",
       rows: [
         { name: "/", purpose: "Filtered home feed with Load More pagination and optional AI Feed / Decision Model pills." },
         { name: "/watch?v=<id>", purpose: "Sticky AMOLED player, SponsorBlock, RYD, A/B Loop, Pomodoro and video-aware Ishani." },
-        { name: "/ishani", purpose: "Full-screen Ishani AI hub with Tool Trace pills, zoomable diagrams and TTS." },
-        { name: "/rewards", purpose: "Lux balance, 14-day FIFO expiry schedule, Rank ladder, Weekly Inspection and 31-perk Marketplace." },
-        { name: "/library", purpose: "Watch history, subscriptions, playlists and study notes." },
-        { name: "/settings", purpose: "Appearance (fonts, scale, Festive Mode), RVX controls, BYOK keys and Profession guardrails." },
-        { name: "/docs", purpose: "In-app documentation hub." },
-        { name: "/selfhost/terms", purpose: "Source-Available Non-Commercial & Personal Self-Hosting License (v1.0)." }
+        { name: "/ishani", purpose: "Full-screen Ishani AI hub with Tool Trace pills, diagrams and TTS." },
+        { name: "/rewards", purpose: "Lux balance, 14-day FIFO expiry, Rank ladder, Trophy Case, Weekly Inspection and 28-perk (30-card) Marketplace." },
+        { name: "/library · /subscriptions · /search", purpose: "Watch history, playlists, subscriptions, search and study notes." },
+        { name: "/channel/[id] · /playlist/[id] · /share", purpose: "Channel pages, playlist view and share target handler." },
+        { name: "/profiles · /auth · /settings", purpose: "Multi-profile switcher, optional Supabase auth, appearance, RVX and BYOK keys." },
+        { name: "/docs · /selfhost/terms", purpose: "In-app documentation hub and Source-Available v1.0 License." }
       ]
     },
     boundaries: [
       "Source-available under the Non-Commercial & Personal Self-Hosting License (v1.0), not open-source or MIT. Public, shared or commercial hosting requires written permission.",
+      "The public GitHub repository currently holds 10 docs/config/icon files only — full app source and Supabase migrations are not yet pushed.",
       "Plays public YouTube media through youtubei.js and public fallbacks; it does not host or re-encode videos.",
       "AI features are strictly bring-your-own-key; no shared server API key is included.",
       "Lux is a non-monetary study currency with zero cash value and no real-money purchases.",
-      "Upstream changes in YouTube, Piped, Invidious, SponsorBlock or Return YouTube Dislike can affect metadata or playback until updated."
+      "100% standalone with zero dependency on other NiPlex projects."
     ],
     links: [
+      { label: "Read full NiPlex Play docs", href: "/projects/niplex-play/overview" },
       { label: "Live app", href: "https://niplex-play.vercel.app" },
-      { label: "Public source on GitHub", href: "https://github.com/Aj-Niplex/niplex-play" },
-      { label: "In-app docs", href: "https://niplex-play.vercel.app/docs" },
+      { label: "GitHub repo (docs & config)", href: "https://github.com/Aj-Niplex/niplex-play" },
       { label: "Self-hosting license & terms", href: "https://niplex-play.vercel.app/selfhost/terms" }
     ],
     logo: { src: "/logos/niplex-play.svg", alt: "NiPlex Play brushed-metal N monogram with play triangle on pure black", plain: true },
     appCategory: "MultimediaApplication",
     repo: "https://github.com/Aj-Niplex/niplex-play",
-    license: "https://niplex-play.vercel.app/selfhost/terms"
+    license: "https://niplex-play.vercel.app/selfhost/terms",
+    docsBase: "/projects/niplex-play"
   },
   {
     slug: "vanshi",
     name: "Vanshi",
     tier: "core",
     visibility: "private",
-    status: "Alpha v0.1 · Apache 2.0 later",
+    status: "Alpha v0.1 · Planned Apache 2.0",
     tagline: "Talk messy. Type clean.",
     summary:
       "A self-hosted, privacy-first Android voice-dictation assistant (com.niplex.vanshi) with a cute hand-drawn floating doodle bubble over your keyboard. Turns rambling English and Hinglish speech into clean, app-aware text via your own Wispbyte Python backend (Groq Whisper + Gemini Transcribe 1 fallback + Gemini formatter), with per-app tone profiles, hybrid exact/fuzzy voice snippets, 20s Auto-Learn dictionary suggestions, and quick-reformat controls. Private during Alpha; planned open-source under Apache License 2.0 after Beta v1.",
-    tags: ["Kotlin", "Jetpack Compose", "FastAPI", "Hinglish", "Alpha v0.1"],
+    tags: ["Kotlin", "Jetpack Compose", "FastAPI", "Hinglish"],
     stats: [
       { label: "Platform", value: "Android 9–15 + Wispbyte" },
       { label: "STT pipeline", value: "Groq Whisper + Gemini fallback" },
       { label: "Mascot", value: "7-state doodle pebble" },
-      { label: "License", value: "Private Alpha → Apache 2.0" }
+      { label: "License", value: "Private Alpha · Planned Apache 2.0" }
     ],
     groups: [
       {
@@ -341,7 +348,7 @@ export const projects: Project[] = [
       { title: "Insert & refine", body: "Exact snippets restore verbatim, text splices cleanly at your cursor, and the 6s Quick Pill offers Undo, Shorter, Formal, or Raw with zero STT cost." }
     ],
     setup: [
-      "Detailed Wispbyte deployment, custom gateway setup, Android Restricted Settings tips, and API docs live in the 9-page Vanshi Documentation Hub above.",
+      "Detailed Wispbyte deployment, custom gateway setup, Android Restricted Settings tips, and API docs live in the 9-page Vanshi Documentation Hub.",
       "Live Wispbyte hosts serve only the REST API, password-gated Download APK screen (#/download), and Owner Admin Console (#/admin)."
     ],
     reference: {
@@ -358,7 +365,8 @@ export const projects: Project[] = [
     },
     boundaries: [
       "Early Alpha (v0.1): expect occasional bugs, WebView clipboard fallbacks, and frequent UI redesigns.",
-      "The source repository (Aj-Niplex/vanshi) is private during Alpha and planned to be open-sourced under Apache License 2.0 after Beta v1.",
+      "The source repository (Aj-Niplex/vanshi) is private during Alpha. Apache License 2.0 is planned after Beta v1 — no public license applies yet.",
+      "100% standalone with zero dependency on other NiPlex projects.",
       "Password-gated APK downloads are shared privately with trusted testers; this public portfolio intentionally omits server URLs, passwords, keys, and signing credentials.",
       "Sensitive password/PIN/numeric fields and blocklisted banking/UPI apps are skipped automatically by Accessibility."
     ],
@@ -369,87 +377,94 @@ export const projects: Project[] = [
       { label: "Self-hosting on Wispbyte", href: "/projects/vanshi/self-hosting" }
     ],
     logo: { src: "/logos/vanshi-doodle.svg", alt: "Vanshi hand-drawn speech-cloud doodle pebble mascot with blush cheeks and sparkle", plain: true },
-    share: { src: "/logos/vanshi-doodle-sheet.jpg", width: 1200, height: 800, alt: "Vanshi hand-drawn 6-pose doodle pebble sticker sheet" },
+    share: { src: "/logos/vanshi-doodle-sheet.jpg", width: 1200, height: 800, alt: "Vanshi hand-drawn 6-pose doodle pebble sticker sheet (7th error state rendered live in SVG)" },
     appCategory: "ProductivityApplication",
-    license: "https://www.apache.org/licenses/LICENSE-2.0"
+    docsBase: "/projects/vanshi"
   },
   {
     slug: "threadforge-mcp",
     name: "ThreadForge-MCP",
     tier: "tools",
     visibility: "public",
-    status: "Public · Prototype",
+    status: "Public · v0.1.8 · Prototype",
     tagline: "Chat threads that remember, served over MCP.",
     summary:
-      "A multi-model chat server for MCP clients. Pass a thread ID and the conversation continues with its full history, so an AI client gets a chat partner that remembers earlier talks instead of starting blank every time.",
+      "A standalone Gemini-powered MCP chat server (v0.1.8, single server.py entrypoint). Pass a thread ID and the conversation continues with its full GitHub-backed history and synchronous inline context compression, so any MCP client gets a persistent chat partner over stdio or streamable-http. Optionally proxied by NiPlex-MCP. No LICENSE file is currently present in the repository.",
     tags: ["Python", "FastMCP", "Gemini", "MCP"],
     stats: [
-      { label: "Continuity", value: "Thread IDs" },
-      { label: "Models", value: "Fallback and per-thread choice" },
-      { label: "Storage", value: "GitHub-backed" },
-      { label: "Status", value: "Prototype" }
+      { label: "Tools", value: "12 @mcp.tool() functions" },
+      { label: "Routing", value: "Gemini-only (google-genai)" },
+      { label: "Storage", value: "GitHub REST API" },
+      { label: "License", value: "No LICENSE file yet" }
     ],
     groups: [
       {
-        title: "Conversation",
+        title: "Conversation & diagnostics",
         items: [
-          "Send a message with a thread_id to continue a conversation, or leave it out to start a new one.",
-          "List recent threads and read any thread's history and summary.",
-          "Set a preferred model per thread. If a model fails or times out, the next candidate is tried."
+          "Send a message with a thread_id to continue a conversation, or omit it to start a new one.",
+          "List threads, read thread history, and manage per-thread Gemini model preferences with automatic fallback.",
+          "Includes diagnostic tools test_models, list_models and health alongside chat and artifact management (12 tools total)."
         ]
       },
       {
-        title: "Memory",
+        title: "Memory & storage",
         items: [
-          "A cheaper model compresses long history in the background so threads fit the context window.",
-          "Threads are stored as JSON plus readable Markdown through the GitHub API.",
-          "Shared artifacts (notes, decisions, snippets) can be saved, read, updated and deleted by the chat and by the host agent."
+          "maybe_compress(thread) runs synchronously inline inside chat() (max_messages=30, keeping last 12) so long threads stay within context limits.",
+          "Persists metadata.json, messages.json and best-effort conversation.md to GitHub via REST API (no runtime dependency on NiPlex-MCP).",
+          "Shared artifacts (notes, decisions, snippets) can be saved, listed, read, updated and deleted."
         ]
       },
       {
-        title: "Where it runs",
+        title: "Transports & optional bridge",
         items: [
-          "Standalone as its own MCP server, or behind a larger gateway. NiPlex-MCP proxies its tools.",
+          "100% standalone over stdio (default) or streamable-http via MCP_TRANSPORT.",
+          "Optional bridge: NiPlex-MCP can proxy all 12 ThreadForge-MCP tools behind one connection.",
           "Local testing with the MCP Inspector: uv run mcp dev server.py."
         ]
       }
     ],
     stepsTitle: "How a thread works",
     steps: [
-      { title: "Call chat", body: "A client sends a message with an optional thread ID and model." },
-      { title: "Load", body: "The thread's history and summary are read from storage." },
-      { title: "Answer", body: "The chosen model replies, falling back to another if needed." },
-      { title: "Compress", body: "Long history is summarised in the background." },
-      { title: "Save", body: "The exchange, summary and artifacts are written back." }
+      { title: "Call chat", body: "A client sends a message with an optional thread ID, model or system prompt." },
+      { title: "Load", body: "The thread's history and metadata are read from GitHub storage." },
+      { title: "Answer", body: "Gemini replies using the preferred or shuffled fallback model pool." },
+      { title: "Compress", body: "If history exceeds max_messages, maybe_compress() summarises inline before saving." },
+      { title: "Save", body: "metadata.json, messages.json, conversation.md and artifacts are written back." }
     ],
     setup: [
-      "Python 3.10 or newer, managed with uv.",
-      "uv sync, set GEMINI_API_KEY, then uv run python server.py.",
-      "A GitHub token that can read and write the storage repository.",
-      "THREADFORGE_STORAGE_REPO and THREADFORGE_STORAGE_ROOT choose where threads live."
+      "Python 3.10 or newer, managed with uv (uv sync, then uv run python server.py).",
+      "Required: GEMINI_API_KEY and GITHUB_TOKEN (or GH_TOKEN) with read/write access to the storage repo.",
+      "Optional: THREADFORGE_STORAGE_REPO (default save-data), THREADFORGE_STORAGE_ROOT (default Chatbot MCP data), THREADFORGE_MODELS, GEMINI_API_VERSION (default v1beta) and MCP_TRANSPORT (stdio or streamable-http)."
     ],
     reference: {
-      title: "Tools",
+      title: "All 12 MCP tools",
       rows: [
-        { name: "chat", purpose: "Send a message, optionally continuing a thread or choosing a model." },
-        { name: "list_threads", purpose: "List recent threads." },
+        { name: "chat", purpose: "Send a message, continuing a thread or starting a new one." },
+        { name: "test_models", purpose: "Probe candidate Gemini models for availability." },
+        { name: "list_models", purpose: "List configured top-tier and candidate Gemini models." },
+        { name: "health", purpose: "Report server version, config and storage health." },
+        { name: "list_threads", purpose: "List stored thread folders (up to limit=20)." },
         { name: "get_thread", purpose: "Read a thread's history and summary." },
-        { name: "set_model_preference", purpose: "Set a preferred model for a thread." },
+        { name: "set_model_preference", purpose: "Set a preferred Gemini model for a thread." },
         { name: "save_artifact", purpose: "Create or replace a note, decision or snippet." },
         { name: "list_artifacts / get_artifact", purpose: "Browse and read a thread's artifacts." },
-        { name: "update_artifact / delete_artifact", purpose: "Change or remove an artifact." }
+        { name: "update_artifact / delete_artifact", purpose: "Update or delete an artifact." }
       ]
     },
     boundaries: [
-      "It is a prototype. Model names and provider behaviour change.",
-      "GitHub's API sets the limits on speed, rate and write conflicts.",
-      "Threads can hold sensitive text, so choose the storage repository's visibility carefully.",
-      "The storage owner is hard-coded in the source, so other accounts need a small refactor.",
-      "Do not expose the endpoint publicly without authentication and quotas."
+      "No LICENSE file is present in the repository yet (all rights reserved until a license is added).",
+      "Currently Gemini-only via google-genai — not multi-provider yet.",
+      "Prototype quirks: list_threads() reverse-sorts UUIDv4 names lexicographically, get_thread() never returns a 404 on missing IDs, summary.md is not written (only metadata.json/messages.json/conversation.md), and OWNER is hardcoded in server.py.",
+      "pyproject.toml still lists version 0.1.0 and stale packages = [\"src/threadforge\"] while server.py runs v0.1.8 from the root.",
+      "Do not expose streamable-http publicly without authentication and quotas."
     ],
-    links: [{ label: "Source on GitHub", href: "https://github.com/Aj-Niplex/ThreadForge-MCP" }],
+    links: [
+      { label: "Read full ThreadForge docs", href: "/projects/threadforge-mcp/overview" },
+      { label: "Source on GitHub", href: "https://github.com/Aj-Niplex/ThreadForge-MCP" }
+    ],
     appCategory: "DeveloperApplication",
-    repo: "https://github.com/Aj-Niplex/ThreadForge-MCP"
+    repo: "https://github.com/Aj-Niplex/ThreadForge-MCP",
+    docsBase: "/projects/threadforge-mcp"
   },
   {
     slug: "rei-kun-bot",
@@ -459,72 +474,79 @@ export const projects: Project[] = [
     status: "Public · MIT",
     tagline: "A Discord AI bot with a persistent persona.",
     summary:
-      "A modular Python Discord bot that combines AI chat, a study-resource hub, custom emoji tools, code diagnostics and admin controls. Its persona stays consistent when the underlying model changes.",
+      "A standalone modular Python Discord bot (discord.py 2.6.4) combining OpenRouter multi-model chat with a protected persona (IDENTITY_SEED), a study-resource hub, a 41-entry custom emoji catalog, an AI error doctor with Fernet secret encryption and SMTP/SendGrid reporting, and granular admin controls. Open-source under MIT.",
     tags: ["Python", "discord.py", "OpenRouter", "Discord"],
     stats: [
-      { label: "Models", value: "Multi-model fallback" },
-      { label: "Memory", value: "Per-channel history" },
-      { label: "Stack", value: "Python 3.13, discord.py" },
-      { label: "Licence", value: "MIT" }
+      { label: "Commands", value: "37 (36 prefix + /help hybrid)" },
+      { label: "Emoji catalog", value: "41 named entries" },
+      { label: "Memory", value: "20 msgs / channel (10 turns)" },
+      { label: "License", value: "MIT" }
     ],
     groups: [
       {
-        title: "Conversation",
+        title: "Conversation & persona",
         items: [
-          "Routes chat through several models with automatic fallback.",
-          "A protected identity prompt keeps the Rei-kun persona recognisable across models.",
-          "Tracks recent messages per channel and can store notes on request."
+          "Routes chat strictly through OpenRouter with automatic model fallback (OPENROUTER_MODELS, Semaphore(5) concurrency and 3s per-user cooldown).",
+          "IDENTITY_SEED priming keeps the fictional Rei-kun persona recognisable across model changes.",
+          "Tracks 20 recent messages (10 exchanges) per channel and supports saved notes via remember/save."
         ]
       },
       {
-        title: "Community tools",
+        title: "Community & media tools",
         items: [
-          "Study-resource hub: look up notes, mind maps, audio, quizzes and revision links by code or topic, with a wizard for adding and editing.",
-          "Custom emoji catalogue with named placeholders, plus list, rename and add commands."
+          "Study-resource hub: fetch, add and edit notes, mind maps, audio, quizzes and revision links with a Terms-of-Service reaction gate.",
+          "41-entry custom emoji catalog with named placeholders plus sync, list, debug, rename and add commands."
         ]
       },
       {
-        title: "Admin and safety",
+        title: "AI Error Doctor, admin & security",
         items: [
-          "Code Doctor analyses Python errors and suggests or applies fixes with interactive buttons.",
-          "Hot-reload command modules without restarting the bot.",
-          "Terms-of-service acceptance, owner and admin roles, user blocking and DM gating."
+          "AI-powered error handler queries OpenRouter for diagnosis, temp fix and coder prompt, attaches an HTML report and optionally sends via SMTP/SendGrid.",
+          "Supports Fernet ENC: secret encryption via encrypt_secrets.py and rate limits (5/min, 20/hr, 50/day).",
+          "Hot-reload command modules without restarting, manage roles/blocking, and run DM-only prompt commands."
         ]
       }
     ],
     stepsTitle: "Getting it running",
     steps: [
       { title: "Create the app", body: "Make a Discord application and bot, then copy .env.example." },
-      { title: "Configure", body: "Set DISCORD_TOKEN, the AI provider key, admin IDs and resource roles." },
-      { title: "Start", body: "Run python app.py and complete the onboarding prompt." },
-      { title: "Chat", body: "Use ?ai for conversation and ?resource for study material." }
+      { title: "Configure", body: "Set DISCORD_TOKEN, OPENROUTER_API_KEY, admin/owner IDs and replace hardcoded ownership/path defaults." },
+      { title: "Start", body: "Run python app.py and check ?help or /help (sole hybrid command)." },
+      { title: "Sync & chat", body: "Run ?emojisync to load the 41-entry catalog, then ?ai for chat and ?resource for study material." }
     ],
     setup: [
-      "Python 3.13 and discord.py 2.6.4 or newer.",
-      "OPENROUTER_MODELS is a comma-separated fallback list.",
-      "Keep .env and any encryption keys out of Git."
+      "Python with discord.py==2.6.4 and dependencies from requirements.txt.",
+      "OPENROUTER_MODELS sets a comma-separated fallback list (defaults to openrouter/auto, deepseek-r1:free, llama-3.3-70b:free).",
+      "Check BOT_PREFIX (? in code vs ! in .env.example) and verify EMOJI_CATALOG_FILE / SYSTEM_PROMPT_FILE paths before first run.",
+      "Self-hosters should update default ownership/error-report settings in core/ownership.py and utils/config_loader.py."
     ],
     reference: {
-      title: "Commands",
+      title: "37 registered commands by group",
       rows: [
-        { name: "?ai <prompt>", purpose: "Chat with the AI persona." },
-        { name: "?resource <code>", purpose: "Fetch a study resource." },
-        { name: "?doctor [target]", purpose: "Diagnose and suggest fixes for Python errors." },
-        { name: "?emojisync / ?emojilist", purpose: "Sync and browse the emoji catalogue." },
-        { name: "?reload <module>", purpose: "Reload a command module." },
-        { name: "?help", purpose: "List commands." }
+        { name: "AI & Memory (9)", purpose: "ai, clearhistory, aihelp, tell, fix, topic, quote, remember, save" },
+        { name: "Resource Hub (4)", purpose: "resource, resourceadd, resourceedit, ai-code-detection" },
+        { name: "Emoji Catalog (5)", purpose: "emojisync, emojilist, emojidebug, emojiname, emojiadd" },
+        { name: "Admin & Prompts (10)", purpose: "promote, demote, admins, botblock, botunblock, prompt (DM), setprompt (DM), reload, backup, doctor" },
+        { name: "System & Diagnostics (9)", purpose: "help (/help hybrid), ping, botinfo, userid, activity, healthcheck, logs, vpslogs, clearlogs" }
       ]
     },
     boundaries: [
       "Rei-kun is a fictional persona, not a real person.",
-      "Model availability depends on provider quotas and the configured list.",
-      "Code patching and reload are privileged. Restrict them to trusted admins.",
-      "The README documents prefix commands. Check the deployed version for slash commands."
+      "100% standalone Discord bot with zero runtime dependency on other NiPlex projects.",
+      "Model availability depends on OpenRouter quotas and configured fallbacks.",
+      "Self-host note: core/ownership.py and config_loader.py contain hardcoded defaults that override .env — replace them in your own deployment.",
+      "Version strings vary across README (v1.0.0), code (v6.0.0) and .env.example (v7.0.0); prefix defaults differ between code (?) and .env.example (!)."
     ],
-    links: [{ label: "Source on GitHub", href: "https://github.com/Aj-Niplex/Rei-kun-Bot" }],
+    links: [
+      { label: "Read full Rei-kun docs", href: "/projects/rei-kun-bot/overview" },
+      { label: "Source on GitHub", href: "https://github.com/Aj-Niplex/Rei-kun-Bot" },
+      { label: "MIT License", href: "https://github.com/Aj-Niplex/Rei-kun-Bot/blob/main/LICENSE" }
+    ],
     logo: { src: "/logos/rei-kun-bot.png", alt: "Rei-kun AI Bot logo" },
     appCategory: "DeveloperApplication",
-    repo: "https://github.com/Aj-Niplex/Rei-kun-Bot"
+    repo: "https://github.com/Aj-Niplex/Rei-kun-Bot",
+    license: "https://github.com/Aj-Niplex/Rei-kun-Bot/blob/main/LICENSE",
+    docsBase: "/projects/rei-kun-bot"
   },
   {
     slug: "niplex-research-ai",
@@ -534,87 +556,92 @@ export const projects: Project[] = [
     status: "Public · v0.1.23 · MIT",
     tagline: "A mobile-first research assistant inside Obsidian.",
     summary:
-      "An Obsidian plugin I built for my own notes and published for anyone who wants it. It searches relevant notes, reads bounded line windows, answers with evidence and keeps durable edits behind explicit approval. It is a side project, not my main work.",
+      "A standalone Obsidian plugin (v0.1.23, minAppVersion 1.11.4, MIT, 47 unit tests) built for personal notes and published for anyone who wants it. Plans steps, calls 7 bounded vault tools (4 read-only, 3 write behind Create & edit + approval), answers with evidence and keeps history in NIPLEX-OBSIDIAN/. Side project, not my main work.",
     tags: ["TypeScript", "Obsidian", "Gemini", "Agnes AI"],
     stats: [
-      { label: "Platform", value: "Obsidian, mobile-friendly" },
-      { label: "Providers", value: "Gemini, Agnes AI" },
-      { label: "Edits", value: "Behind approval" },
-      { label: "Licence", value: "MIT" }
+      { label: "Vault tools", value: "7 (4 RO / 3 write)" },
+      { label: "Commands", value: "6 Obsidian commands" },
+      { label: "Tests", value: "47 unit tests (tsx --test)" },
+      { label: "License", value: "MIT" }
     ],
     groups: [
       {
-        title: "Research",
+        title: "Research & bounded reading",
         items: [
-          "Plans steps, searches note titles and metadata, reads only the relevant line windows, then answers from that context.",
-          "Runs can be stopped, and every step shows in a timeline.",
-          "A question containing one public YouTube URL can be passed to Gemini."
+          "Plans steps across 7 local vault tools (list_files, search_vault, read_file_chunk, read_user_memory; plus update_user_memory, create_note, append_note).",
+          "Enforces 8 strict CONTEXT_BUDGETS (e.g. 6,000 prompt, 6,000 skill, 6,000 memory, 6,000 SuperMOC, 8,000 attachments, 20,000 injected, 10,000 history, 32,000 request message).",
+          "Gemini fallback ranking (default gemini-3.6-flash) and Agnes AI (default agnes-2.0-flash) with 60s/10m cooldowns; single public YouTube URLs pass via Gemini fileData.fileUri."
         ]
       },
       {
-        title: "Control",
+        title: "Control & privacy",
         items: [
-          "Plan and Chat modes are read-only. Create and edit mode is required before any write tool is considered, and writes still need approval.",
-          "Context is capped: 20,000 characters injected, 6,000 for the question, and at most eight Markdown files from a folder.",
-          "Provider keys are stored in Obsidian SecretStorage."
+          "Plan and Chat modes are strictly read-only. Create & edit mode is required for any write tool, and writes stay behind explicit approval.",
+          "Provider keys are stored in Obsidian SecretStorage; zero runtime npm dependencies (pure Obsidian API + requestUrl).",
+          "Note: approval-policy.ts checks create_file/append_file while tools register create_note/append_note, so writes always prompt manually."
         ]
       },
       {
-        title: "Notes and skills",
+        title: "Notes, skills & MCP status",
         items: [
-          "Chat history is saved as readable Markdown inside the vault.",
-          "Instruction-only skills install from the vault and cannot run code.",
-          "An organiser can find note categories and build maps of content, with checkpoints for long runs."
+          "Saves chats, memory, MOCs, prompts, runtime state and instruction-only skills inside NIPLEX-OBSIDIAN/.",
+          "Organiser builds Maps of Content with configurable time budgets (120s default) and checkpoints.",
+          "src/core/mcp-client.ts and mcp-compat.ts exist as tested internal library primitives in v0.1.23 — not yet wired into plugin settings or UI."
         ]
       }
     ],
     stepsTitle: "How a question is answered",
     steps: [
-      { title: "Ask", body: "Type a question in the mobile-first chat view." },
-      { title: "Find", body: "The plugin searches note names and metadata for candidates." },
-      { title: "Read", body: "Only relevant line windows, or files you attached, are read." },
-      { title: "Answer", body: "The model replies using that supplied context." },
-      { title: "Approve", body: "Any proposed edit waits for your explicit approval." }
+      { title: "Ask", body: "Type a question in the mobile-first chat view or trigger one of 6 Obsidian commands." },
+      { title: "Find", body: "The plugin searches note names and metadata via list_files and search_vault." },
+      { title: "Read", body: "Only bounded line windows (maxReadLines: 160) or attached files are read within CONTEXT_BUDGETS." },
+      { title: "Answer", body: "Gemini or Agnes replies using that supplied context." },
+      { title: "Approve", body: "Any proposed note creation, append or memory update waits for explicit approval." }
     ],
     setup: [
-      "Install as an Obsidian community plugin (minimum Obsidian 1.11.4).",
-      "Add a Gemini or Agnes key in the plugin settings.",
-      "Use the + control for files or a folder, @path for inline notes and /skill for skills."
+      "Install in Obsidian (minimum version 1.11.4, mobile and desktop supported).",
+      "Add a Gemini or Agnes API key in plugin settings (stored in SecretStorage).",
+      "Use + for files or a folder (up to 8 files), @path for inline notes and /skill for instruction-only skills."
     ],
     boundaries: [
+      "100% standalone plugin in v0.1.23 — companion-plugin checks were removed.",
       "Selected note context and prompts leave your device when sent to a provider. Avoid sensitive notes.",
-      "Provider and model fallback lists change over time.",
-      "Compatibility with MCP is a client feature. The plugin does not include an MCP server."
+      "MCP client code exists only as internal library primitives (mcp-client.ts / mcp-compat.ts), not yet exposed in UI or settings.",
+      "Side project built for personal notes, not my primary focus."
     ],
     links: [
+      { label: "Read full Research AI docs", href: "/projects/niplex-research-ai/overview" },
       { label: "Source on GitHub", href: "https://github.com/Aj-Niplex/Niplex-obsidian-Research-AI" },
+      { label: "MIT License", href: "https://github.com/Aj-Niplex/Niplex-obsidian-Research-AI/blob/main/LICENSE" },
       { label: "Obsidian Community profile", href: "https://community.obsidian.md/users/aj-niplex" }
     ],
     logo: { src: "/logos/niplex-research-ai.jpeg", alt: "Niplex Research AI mascot" },
     appCategory: "ProductivityApplication",
-    repo: "https://github.com/Aj-Niplex/Niplex-obsidian-Research-AI"
+    repo: "https://github.com/Aj-Niplex/Niplex-obsidian-Research-AI",
+    license: "https://github.com/Aj-Niplex/Niplex-obsidian-Research-AI/blob/main/LICENSE",
+    docsBase: "/projects/niplex-research-ai"
   },
   {
     slug: "niplex-harness-site",
     name: "NiPlex Harness site",
     tier: "side",
     visibility: "public",
-    status: "Public · Static site",
+    status: "Public · Archived V1 static site",
     tagline: "The docs site for the first public release of NiPlex-Harness.",
     summary:
-      "A static landing and documentation site written for the first public release of NiPlex-Harness, with an agent-ready page that offers a copy-paste prompt so any AI assistant can walk a new user through setup.",
+      "A static landing and documentation site written for the first public release of NiPlex-Harness, with an agent-ready page that offers a copy-paste prompt so any AI assistant can walk a new user through setup. Kept as an archive; no LICENSE file is present.",
     tags: ["HTML", "CSS", "Cloudflare Pages"],
     stats: [
       { label: "Type", value: "Static site" },
       { label: "Host", value: "Cloudflare Pages" },
       { label: "Includes", value: "Docs, 404, sitemap" },
-      { label: "Scope", value: "Version 1" }
+      { label: "License", value: "No LICENSE file" }
     ],
     groups: [
       {
         title: "What is on it",
         items: [
-          "A landing page that explains the harness.",
+          "A landing page that explains the first public release of the harness.",
           "A docs index covering installation, the product and the stack.",
           "An agent-ready page with a prompt to paste into any AI assistant.",
           "robots.txt, sitemap.xml and a 404 page for static hosting."
@@ -623,15 +650,16 @@ export const projects: Project[] = [
     ],
     stepsTitle: "How a visitor uses it",
     steps: [
-      { title: "Land", body: "Read what the harness does." },
-      { title: "Read the docs", body: "Follow the installation and product guides." },
+      { title: "Land", body: "Read the V1 harness overview." },
+      { title: "Read the docs", body: "Follow the V1 installation and product guides." },
       { title: "Use an AI guide", body: "Copy the prepared prompt into any AI assistant." }
     ],
     setup: ["Deployable from the repository root on any static host."],
     boundaries: [
       "Version 1 is static only: no accounts, forum or voting.",
-      "It documents the harness. It is not the agent runtime.",
-      "It describes the first public release. The current version, also called Kaizen Manas, is covered on the NiPlex-Harness page."
+      "Outbound GitHub links inside the archived site still point to the removed NiPlex-Harness snapshot URL (HTTP 404).",
+      "No LICENSE file is present in the repository.",
+      "Current Kaizen Manas documentation lives on the NiPlex-Harness documentation hub here."
     ],
     links: [{ label: "Source on GitHub", href: "https://github.com/Aj-Niplex/niplex-harness-site" }],
     appCategory: "WebApplication",

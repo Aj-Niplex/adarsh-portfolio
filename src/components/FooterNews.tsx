@@ -11,9 +11,10 @@ export function FooterNews() {
   return (
     <div className="container footer-news" role="region" aria-labelledby="footer-news-title">
       <div className="footer-news-copy">
-        <h2 id="footer-news-title">Product updates and promotions</h2>
+        <h2 id="footer-news-title">Product updates and releases</h2>
         <p>
-          News from NiPlex-Harness, NiPlex-MCP and whatever is built next. <Link href="/newsletter">More about it</Link>.
+          Updates from NiPlex-Harness, NiPlex-MCP, NiPlex Play, Vanshi, ThreadForge-MCP, Rei-kun-Bot, and Niplex Research AI.{" "}
+          <Link href="/newsletter">More about it</Link>.
         </p>
       </div>
       <NewsletterForm />

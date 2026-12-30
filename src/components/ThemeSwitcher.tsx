@@ -1,75 +1,67 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { DooIcon } from "@/components/doodles/DooIcon";
 
-const THEMES = [
-  { id: "noir", label: "Noir" },
-  { id: "spec", label: "Spec" },
-  { id: "cockpit", label: "Cockpit" }
-] as const;
+type Mode = "light" | "dark";
 
-const MODES = [
-  { id: "light", label: "Day" },
-  { id: "dark", label: "Dark" }
-] as const;
+function systemMode(): Mode {
+  if (typeof window === "undefined" || !window.matchMedia) return "dark";
+  return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+}
 
-function remember(key: string, value: string) {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    /* storage can be unavailable; the choice just will not persist */
-  }
+function applyMode(next: Mode) {
+  document.documentElement.dataset.mode = next;
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+  if (meta) meta.content = next;
 }
 
 export function ThemeSwitcher() {
-  const [theme, setTheme] = useState<string>("noir");
-  const [mode, setMode] = useState<string>("dark");
+  const [mode, setMode] = useState<Mode>("dark");
 
   useEffect(() => {
-    setTheme(document.documentElement.dataset.theme || "noir");
-    setMode(document.documentElement.dataset.mode || "dark");
+    const initial = document.documentElement.dataset.mode === "light" ? "light" : "dark";
+    setMode(initial);
+
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== "mode") return;
+      const next: Mode =
+        event.newValue === "light" || event.newValue === "dark" ? event.newValue : systemMode();
+      setMode(next);
+      applyMode(next);
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  function chooseTheme(id: string) {
-    setTheme(id);
-    document.documentElement.dataset.theme = id;
-    remember("theme", id);
+  function toggleMode() {
+    const current: Mode = document.documentElement.dataset.mode === "light" ? "light" : "dark";
+    const next: Mode = current === "dark" ? "light" : "dark";
+    setMode(next);
+    applyMode(next);
+
+    try {
+      if (next === systemMode()) {
+        localStorage.removeItem("mode");
+      } else {
+        localStorage.setItem("mode", next);
+      }
+    } catch {
+      /* storage may be blocked; theme still applies for this session */
+    }
   }
 
-  function chooseMode(id: string) {
-    setMode(id);
-    document.documentElement.dataset.mode = id;
-    remember("mode", id);
-  }
+  const label = mode === "dark" ? "Switch to light mode" : "Switch to dark mode";
 
   return (
-    <div className="header-tools">
-      <div className="theme-switch" role="group" aria-label="Day or dark mode">
-        {MODES.map((m) => (
-          <button
-            key={m.id}
-            type="button"
-            className={mode === m.id ? "is-active" : ""}
-            aria-pressed={mode === m.id}
-            onClick={() => chooseMode(m.id)}
-          >
-            {m.label}
-          </button>
-        ))}
-      </div>
-      <div className="theme-switch" role="group" aria-label="Visual style">
-        {THEMES.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            className={theme === t.id ? "is-active" : ""}
-            aria-pressed={theme === t.id}
-            onClick={() => chooseTheme(t.id)}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-    </div>
+    <button
+      type="button"
+      className="theme-toggle"
+      onClick={toggleMode}
+      aria-label={label}
+      title={label}
+    >
+      <DooIcon name={mode === "dark" ? "sun" : "moon"} size={18} aria-hidden />
+    </button>
   );
 }

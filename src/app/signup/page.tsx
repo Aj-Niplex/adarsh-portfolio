@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DooIcon } from "@/components/doodles/DooIcon";
 import { SignupView } from "@/components/SignupView";
 import { pageMeta } from "@/lib/meta";
 import { FREE_PER_MINUTE, SIGNED_IN_PER_MINUTE } from "@/lib/consent";
@@ -17,6 +18,9 @@ export default function SignupPage() {
   return (
     <main className="container page">
       <p className="crumbs"><Link href="/">Home</Link> / Sign up</p>
+      <div className="page-head">
+        <span className="pill pill-accent"><DooIcon name="user-circle" size={13} aria-hidden /> Free account</span>
+      </div>
       <h1>Sign up</h1>
       <p className="lead">
         Sign up to get product updates and promotions from NiPlex by email. You also get a free account, which lifts the assistant from {FREE_PER_MINUTE} to {SIGNED_IN_PER_MINUTE} questions a minute.

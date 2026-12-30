@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
 import { KmShell } from "@/components/km/KmShell";
-import { getKm, KM_BASE, pageText } from "@/lib/km/pages";
+import { getKm, KM_BASE } from "@/lib/km/pages";
 import { fitTitle, pageMeta } from "@/lib/meta";
 import { SITE } from "@/lib/site";
 
@@ -75,7 +75,6 @@ export default async function KmPageRoute({ params }: { params: Promise<{ path: 
       });
     }
   }
-  void pageText;
   return (
     <>
       <JsonLd data={{ "@context": "https://schema.org", "@graph": graph }} />

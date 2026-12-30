@@ -131,10 +131,35 @@ export function getKm(): KmBuilt {
   }
 
   /* 01 About */
-  mdPage("01-overview/overview.md", "about", { title: "About Kaizen Manas" });
+  mdPage("01-overview/overview.md", "about", {
+    title: "About Kaizen Manas",
+    blocks: [
+      {
+        t: "callout",
+        tone: "standalone",
+        title: "Runs standalone",
+        text: "Kaizen Manas is a single Python process controlled from Discord or Telegram with zero dependency on other NiPlex services. Optional integrations — Gemini embeddings for semantic memory, an Obsidian-ready folder vault, GitHub tools/auto-deploy, and an external sandbox — are strictly opt-in."
+      },
+      {
+        t: "callout",
+        tone: "warning",
+        title: "Private source & snapshot notice",
+        text: "The current Python source repository is private, and no public snapshot is currently live on GitHub (the earlier NiPlex-Harness URL returns HTTP 404). Every page in this section was compiled from the recorded commit snapshot in content/km/."
+      }
+    ]
+  });
   mdPage("01-overview/positioning.md", "about/positioning");
   mdPage("01-overview/audience.md", "about/audience");
-  mdPage("01-overview/name-and-history.md", "about/name-and-history");
+  mdPage("01-overview/name-and-history.md", "about/name-and-history", {
+    blocks: [
+      {
+        t: "callout",
+        tone: "info",
+        title: "Public snapshot note",
+        text: "The earlier public GitHub snapshot repository referenced in historical notes is no longer available (HTTP 404). The private Python repository remains the source of truth for the recorded commit snapshot documented here."
+      }
+    ]
+  });
   {
     const items = readJson<Item[]>("01-overview/principles.json");
     items.forEach((x) => reg(x.id, "about/principles"));
@@ -983,6 +1008,9 @@ export function pageText(p: KmPage): string {
       case "p":
       case "note":
         out.push(b.text);
+        break;
+      case "callout":
+        out.push((b.title ? b.title + ": " : "") + b.text);
         break;
       case "list":
         for (const i of b.items) out.push("- " + i);

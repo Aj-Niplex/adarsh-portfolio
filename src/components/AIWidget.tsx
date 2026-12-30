@@ -10,6 +10,17 @@ import { Markdown } from "./Markdown";
 
 type Step = { id: string; label: string; detail?: string; status: "running" | "done" };
 type Source = { title: string; url: string };
+type DocSearchResult = {
+  id: string;
+  product: string;
+  productName: string;
+  group: string;
+  title: string;
+  section?: string;
+  url: string;
+  snippet: string;
+  score: number;
+};
 
 type Msg = {
   id: number;
@@ -18,6 +29,8 @@ type Msg = {
   steps?: Step[];
   sources?: Source[];
   links?: string[];
+  docThread?: DocSearchResult[];
+  docThreadState?: "loading" | "done" | "error";
   phase?: "working" | "writing" | "done" | "error";
   ms?: number;
   question?: string;
@@ -47,13 +60,15 @@ function readWithin(read: Promise<ReadableStreamReadResult<Uint8Array>>, ms: num
 }
 
 const GREETING =
-  "Ask me about the projects: what NiPlex Play does, how NiPlex-Harness keeps code safe, how NiPlex-MCP is built, or when features shipped. I read the site's docs before I answer, and you can watch each step.";
+  "Ask me about the projects: NiPlex-Harness, NiPlex-MCP, NiPlex Play, Vanshi, ThreadForge-MCP, Rei-kun-Bot, or Niplex Research AI. I read the site's docs before I answer, and you can watch each step.";
 
 const SUGGESTIONS = [
-  "When did NiPlex Play v1.0 ship and what's new?",
-  "What is NiPlex-MCP?",
-  "How does NiPlex-Harness keep code execution safe?",
-  "What can you do?"
+  "What does NiPlex Play v1.3.1 do?",
+  "How does NiPlex-Harness keep code safe?",
+  "How is NiPlex-MCP structured?",
+  "How does Vanshi handle Hinglish dictation?",
+  "Compare ThreadForge-MCP, Rei-kun-Bot & Niplex Research AI",
+  "Which projects work standalone vs connected?"
 ];
 
 type BrowserSpeechRecognition = {
@@ -176,6 +191,112 @@ function Trace({ steps, phase, ms }: { steps: Step[]; phase: Msg["phase"]; ms?: 
   );
 }
 
+function DocsThread({ items, state }: { items?: DocSearchResult[]; state?: Msg["docThreadState"] }) {
+  const [open, setOpen] = useState(false);
+  const count = items?.length ?? 0;
+
+  if (state !== "loading" && count === 0) return null;
+
+  return (
+    <div
+      className="docs-thread"
+      style={{
+        margin: "6px 0 8px",
+        border: "1px solid var(--border)",
+        borderRadius: 10,
+        background: "var(--surface-2)",
+        overflow: "hidden"
+      }}
+    >
+      <button
+        type="button"
+        onClick={() => state !== "loading" && setOpen((v) => !v)}
+        aria-expanded={open}
+        disabled={state === "loading"}
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 6,
+          width: "100%",
+          padding: "6px 10px",
+          border: 0,
+          background: "transparent",
+          color: "var(--muted)",
+          font: "inherit",
+          fontSize: "0.75rem",
+          fontWeight: 600,
+          cursor: state === "loading" ? "default" : "pointer",
+          textAlign: "left"
+        }}
+      >
+        {state === "loading" ? <LoaderCircle size={12} className="spin" /> : <Search size={12} />}
+        <span style={{ flex: 1 }}>
+          {state === "loading" ? "Searching docs…" : `Docs thread · ${count} ${count === 1 ? "source" : "sources"}`}
+        </span>
+        {state !== "loading" && <ChevronDown size={12} className={"trace-chev" + (open ? " is-open" : "")} />}
+      </button>
+      {open && items && items.length > 0 && (
+        <ul style={{ listStyle: "none", margin: 0, padding: "0 8px 8px", display: "grid", gap: 6 }}>
+          {items.map((r) => {
+            const safeHref = typeof r.url === "string" && r.url.startsWith("/") ? r.url : "/projects";
+            return (
+              <li
+                key={r.id}
+                style={{
+                  border: "1px solid var(--border)",
+                  borderRadius: 8,
+                  background: "var(--surface)",
+                  padding: "7px 9px"
+                }}
+              >
+                <a
+                  href={safeHref}
+                  style={{ display: "grid", gap: 3, color: "inherit", textDecoration: "none" }}
+                >
+                  <span style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                    <span
+                      style={{
+                        fontSize: "0.66rem",
+                        fontWeight: 700,
+                        padding: "1px 6px",
+                        borderRadius: 999,
+                        border: "1px solid var(--border)",
+                        background: "var(--surface-2)",
+                        color: "var(--teal)"
+                      }}
+                    >
+                      {r.productName}
+                    </span>
+                    <strong style={{ fontSize: "0.78rem", color: "var(--ink)" }}>
+                      {r.title}
+                      {r.section ? ` · ${r.section}` : ""}
+                    </strong>
+                  </span>
+                  {r.snippet && (
+                    <span
+                      style={{
+                        fontSize: "0.73rem",
+                        color: "var(--muted)",
+                        lineHeight: 1.38,
+                        display: "-webkit-box",
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: "vertical",
+                        overflow: "hidden"
+                      }}
+                    >
+                      {r.snippet}
+                    </span>
+                  )}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function Answer({
   msg,
   ttsSupported,
@@ -213,6 +334,9 @@ function Answer({
           <LottiePlayer name="searching" label="" size={72} fallback={<Search size={28} className="pulse" />} />
           {(!msg.steps || msg.steps.length === 0) && <span className="chat-wait">One moment</span>}
         </div>
+      )}
+      {(msg.docThreadState === "loading" || (msg.docThread && msg.docThread.length > 0)) && (
+        <DocsThread items={msg.docThread} state={msg.docThreadState} />
       )}
       {msg.steps && msg.steps.length > 0 && <Trace steps={msg.steps} phase={msg.phase} ms={msg.ms} />}
       {text && <Markdown text={text} streaming={typing} allowLink={allowLink} />}
@@ -258,6 +382,7 @@ export function AIWidget() {
   const [speakingId, setSpeakingId] = useState<number | null>(null);
   const [sttSupported, setSttSupported] = useState(false);
   const [listening, setListening] = useState(false);
+  const [searchDocsOn, setSearchDocsOn] = useState(true);
 
   const logRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -512,11 +637,32 @@ export function AIWidget() {
     stickRef.current = true;
     stoppedRef.current = false;
     let gotText = false;
+    const runDocsSearch = searchDocsOn;
     setMessages((cur) => [
       ...cur,
       { id: userId, role: "user", content: text },
-      { id: answerId, role: "assistant", content: "", steps: [], phase: "working", question: text }
+      {
+        id: answerId,
+        role: "assistant",
+        content: "",
+        steps: [],
+        phase: "working",
+        question: text,
+        ...(runDocsSearch ? { docThread: [], docThreadState: "loading" as const } : {})
+      }
     ]);
+    // Fire vector search in parallel without blocking or altering /api/chat.
+    if (runDocsSearch) {
+      fetch("/docs/search?q=" + encodeURIComponent(text) + "&k=4", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data: { results?: DocSearchResult[] } | null) => {
+          const items = Array.isArray(data?.results) ? data.results.slice(0, 4) : [];
+          patch(answerId, (m) => ({ ...m, docThread: items, docThreadState: "done" }));
+        })
+        .catch(() => {
+          patch(answerId, (m) => ({ ...m, docThread: [], docThreadState: "error" }));
+        });
+    }
     // An automatic retry is not a new send: whatever the visitor has started typing meanwhile stays.
     if (!isRetry) setDraft("");
     setBusy(true);
@@ -753,9 +899,48 @@ export function AIWidget() {
         >
           <header className="chat-head">
             <strong>Ask about the work</strong>
-            <button type="button" className="chat-icon" onClick={close} aria-label="Close chat">
-              <X size={16} />
-            </button>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent("open-docs-search"))}
+                aria-label="Search docs (Command K)"
+                title="Search docs (⌘K)"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 5,
+                  height: 30,
+                  padding: "0 9px",
+                  border: "1px solid var(--border)",
+                  borderRadius: 8,
+                  background: "var(--surface-2)",
+                  color: "var(--muted)",
+                  font: "inherit",
+                  fontSize: "0.73rem",
+                  fontWeight: 600,
+                  cursor: "pointer"
+                }}
+              >
+                <Search size={12} />
+                <span>Search docs</span>
+                <kbd
+                  style={{
+                    fontFamily: "var(--f-mono, monospace)",
+                    fontSize: "0.66rem",
+                    padding: "0 4px",
+                    borderRadius: 4,
+                    border: "1px solid var(--border)",
+                    background: "var(--surface)",
+                    color: "var(--ink)"
+                  }}
+                >
+                  ⌘K
+                </kbd>
+              </button>
+              <button type="button" className="chat-icon" onClick={close} aria-label="Close chat">
+                <X size={16} />
+              </button>
+            </span>
           </header>
 
           <div
@@ -858,6 +1043,45 @@ export function AIWidget() {
               You&apos;re offline. Type your question; it can be sent once you&apos;re back online.
             </p>
           )}
+
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 8,
+              padding: "6px 12px 0",
+              background: "var(--surface-2)",
+              borderTop: "1px solid var(--border)"
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setSearchDocsOn((v) => !v)}
+              aria-pressed={searchDocsOn}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 5,
+                padding: "3px 9px",
+                borderRadius: 999,
+                border: searchDocsOn ? "1px solid var(--teal)" : "1px solid var(--border)",
+                background: searchDocsOn ? "var(--surface)" : "transparent",
+                color: searchDocsOn ? "var(--teal)" : "var(--muted)",
+                font: "inherit",
+                fontSize: "0.72rem",
+                fontWeight: 600,
+                cursor: "pointer"
+              }}
+            >
+              <Search size={11} />
+              <span>Search docs</span>
+              <span style={{ opacity: 0.78 }}>{searchDocsOn ? "ON" : "OFF"}</span>
+            </button>
+            <span style={{ fontSize: "0.7rem", color: "var(--muted)" }}>
+              {searchDocsOn ? "Attaches top 4 doc sources" : "Vector thread paused"}
+            </span>
+          </div>
 
           <form className="chat-form" onSubmit={onSubmit}>
             <textarea

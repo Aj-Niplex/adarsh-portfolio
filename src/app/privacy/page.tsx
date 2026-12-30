@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { DooIcon } from "@/components/doodles/DooIcon";
 import { PRIVACY, PRIVACY_LEAD, PRIVACY_UPDATED } from "@/lib/privacy";
 import { pageMeta } from "@/lib/meta";
 
@@ -22,9 +23,9 @@ function inline(text: string): ReactNode[] {
     const href = m[2];
     out.push(
       href.startsWith("/") ? (
-        <Link key={at} href={href} style={{ color: "var(--accent-text)" }}>{m[1]}</Link>
+        <Link key={at} href={href} className="accent-link">{m[1]}</Link>
       ) : (
-        <a key={at} href={href} target="_blank" rel="noreferrer" style={{ color: "var(--accent-text)" }}>{m[1]}</a>
+        <a key={at} href={href} target="_blank" rel="noreferrer" className="accent-link">{m[1]}</a>
       )
     );
     last = at + m[0].length;
@@ -37,6 +38,9 @@ export default function PrivacyPage() {
   return (
     <main className="container page">
       <p className="crumbs"><Link href="/">Home</Link> / Privacy Policy</p>
+      <div className="page-head">
+        <span className="pill pill-accent"><DooIcon name="shield-check" size={13} aria-hidden /> Privacy &amp; data</span>
+      </div>
       <h1>Privacy Policy</h1>
       <p className="lead">{PRIVACY_LEAD}</p>
       <p className="policy-date">Last updated {PRIVACY_UPDATED}</p>

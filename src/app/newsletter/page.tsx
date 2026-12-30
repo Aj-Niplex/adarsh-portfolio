@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DooIcon } from "@/components/doodles/DooIcon";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { pageMeta } from "@/lib/meta";
 
 export const metadata: Metadata = {
   ...pageMeta({
     title: "Newsletter",
-    description: "Product updates and promotions about NiPlex-Harness, NiPlex-MCP and what else is being built. Leave an email address to join.",
+    description: "Product updates about NiPlex-Harness, NiPlex-MCP, NiPlex Play, Vanshi, ThreadForge-MCP, Rei-kun-Bot and Niplex Research AI.",
     path: "/newsletter"
   }),
   robots: { index: false, follow: true }
@@ -16,8 +17,11 @@ export default function NewsletterPage() {
   return (
     <main className="container page">
       <p className="crumbs"><Link href="/">Home</Link> / Newsletter</p>
+      <div className="page-head">
+        <span className="pill pill-accent"><DooIcon name="envelope-default" size={13} aria-hidden /> Rare dispatches</span>
+      </div>
       <h1>Newsletter</h1>
-      <p className="lead">Product updates and promotions about NiPlex-Harness, NiPlex-MCP and whatever is built next. No account needed, just an email address.</p>
+      <p className="lead">Updates on NiPlex-Harness, NiPlex-MCP, NiPlex Play, Vanshi, ThreadForge-MCP, Rei-kun-Bot and Niplex Research AI. No account needed, just an email address.</p>
       <div className="signup-card">
         <NewsletterForm tone="page" />
         <ul className="signup-points">

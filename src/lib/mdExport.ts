@@ -8,6 +8,9 @@ import { FACTS, META_DESCRIPTION, PORTFOLIOS, SITE } from "./site";
 import { getKm, KM_BASE, KM_CHAPTERS, kmUrl } from "./km/pages";
 import { getNp, NP_BASE, NP_CHAPTERS, npUrl } from "./np/pages";
 import { getVn, VN_BASE, VN_CHAPTERS, vnUrl } from "./vn/pages";
+import { getTf, TF_BASE, TF_CHAPTERS, tfUrl } from "./docs/threadforge";
+import { getRk, RK_BASE, RK_CHAPTERS, rkUrl } from "./docs/reikun";
+import { getRa, RA_BASE, RA_CHAPTERS, raUrl } from "./docs/research-ai";
 import { mdUrl } from "./mdPath";
 import { PRIVACY, PRIVACY_LEAD, PRIVACY_UPDATED } from "./privacy";
 import type { Block, KmPage } from "./km/types";
@@ -54,6 +57,8 @@ function blockMd(b: Block, base = KM_BASE): string {
         .split("\n")
         .map((l) => "> " + l)
         .join("\n");
+    case "callout":
+      return (b.title ? "> **" + b.title + "**\n" : "") + b.text.split("\n").map((l) => "> " + l).join("\n");
     case "list":
       return b.items.map((i) => "- " + i.replace(/\n/g, " ")).join("\n");
     case "kv":
@@ -144,7 +149,46 @@ export function vnPageMarkdown(p: KmPage): string {
   return out.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
 }
 
-/** A project page. The Harness, NiPlex Play and Vanshi pages also list their documentation chapters. */
+/** One ThreadForge-MCP documentation page. */
+export function tfPageMarkdown(p: KmPage): string {
+  const out: string[] = ["# " + p.title, ""];
+  out.push("> Page: " + abs(tfUrl(p.path)) + " · ThreadForge-MCP documentation · " + p.group);
+  out.push("");
+  if (p.lead || p.summary) out.push(p.lead || p.summary, "");
+  for (const b of p.blocks) {
+    const text = blockMd(b, TF_BASE);
+    if (text) out.push(text, "");
+  }
+  return out.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
+}
+
+/** One Rei-kun-Bot documentation page. */
+export function rkPageMarkdown(p: KmPage): string {
+  const out: string[] = ["# " + p.title, ""];
+  out.push("> Page: " + abs(rkUrl(p.path)) + " · Rei-kun-Bot documentation · " + p.group);
+  out.push("");
+  if (p.lead || p.summary) out.push(p.lead || p.summary, "");
+  for (const b of p.blocks) {
+    const text = blockMd(b, RK_BASE);
+    if (text) out.push(text, "");
+  }
+  return out.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
+}
+
+/** One Niplex Research AI documentation page. */
+export function raPageMarkdown(p: KmPage): string {
+  const out: string[] = ["# " + p.title, ""];
+  out.push("> Page: " + abs(raUrl(p.path)) + " · Niplex Research AI documentation · " + p.group);
+  out.push("");
+  if (p.lead || p.summary) out.push(p.lead || p.summary, "");
+  for (const b of p.blocks) {
+    const text = blockMd(b, RA_BASE);
+    if (text) out.push(text, "");
+  }
+  return out.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
+}
+
+/** A project page. Projects with documentation hubs also list their chapters. */
 export function projectMarkdown(p: Project): string {
   const out: string[] = ["# " + p.name, ""];
   out.push("> " + p.tagline);
@@ -192,6 +236,21 @@ export function projectMarkdown(p: Project): string {
     out.push("Vanshi has " + getVn().pages.length + " documentation pages, each also available as Markdown:", "");
     out.push(...vnListing("###"));
   }
+  if (p.slug === "threadforge-mcp") {
+    out.push("## Documentation", "");
+    out.push("ThreadForge-MCP has " + getTf().pages.length + " documentation pages, each also available as Markdown:", "");
+    out.push(...tfListing("###"));
+  }
+  if (p.slug === "rei-kun-bot") {
+    out.push("## Documentation", "");
+    out.push("Rei-kun-Bot has " + getRk().pages.length + " documentation pages, each also available as Markdown:", "");
+    out.push(...rkListing("###"));
+  }
+  if (p.slug === "niplex-research-ai") {
+    out.push("## Documentation", "");
+    out.push("Niplex Research AI has " + getRa().pages.length + " documentation pages, each also available as Markdown:", "");
+    out.push(...raListing("###"));
+  }
   if (p.links.length) {
     out.push("## Links", "");
     for (const l of p.links) out.push("- [" + l.label + "](" + l.href + ")");
@@ -221,7 +280,7 @@ export function aboutMarkdown(): string {
   );
   out.push("## Facts", "");
   for (const f of FACTS) out.push("- **" + f.label + "**: " + f.value);
-  out.push("", "## Where to find the work", "", "- [GitHub](" + SITE.github + ")");
+  out.push("", "## Where to find the work", "", "- [GitHub](" + SITE.github + ")", "- [LinkedIn](" + SITE.linkedin + ")");
   for (const p of PORTFOLIOS) out.push("- [" + p.label + "](" + p.href + "): " + p.note);
   out.push("- [Obsidian Community profile](" + SITE.obsidian + ")", "");
   out.push("## Side projects and forks", "");
@@ -234,7 +293,7 @@ export function aboutMarkdown(): string {
 export function homeMarkdown(): string {
   const out: string[] = ["# " + SITE.name + " (" + SITE.alias + ")", "", "> " + META_DESCRIPTION, "", "Page: " + abs("/"), ""];
   out.push(
-    "Adarsh Jaiswal, also written AJ NiPlex or Aj-Niplex, is an independent developer in India. His main work is NiPlex-Harness (also called Kaizen Manas), a personal AI agent controlled from Discord or Telegram with approval buttons, NiPlex-MCP, a private Model Context Protocol server, and NiPlex Play, an AMOLED-first study YouTube web client with a BYOK AI tutor. His Obsidian plugin, Niplex Research AI, is a side project and not his main work.",
+    "Adarsh Jaiswal, also written AJ NiPlex or Aj-Niplex, is an independent developer in India. Every project works standalone with zero forced ecosystem lock-in; optional bridges (such as NiPlex-MCP proxying ThreadForge-MCP) are opt-in. His main work is NiPlex-Harness (also called Kaizen Manas, private Python source), a personal AI agent controlled from Discord or Telegram with 61 tools and approval buttons, NiPlex-MCP (private), a Model Context Protocol server with 73 tools, NiPlex Play (live v1.3.1, source-available v1.0), an AMOLED-first study YouTube web client with a BYOK AI tutor, and Vanshi (private Alpha v0.1, planned Apache 2.0), a self-hosted Android Hinglish voice-dictation assistant. His Obsidian plugin, Niplex Research AI (v0.1.23, MIT), is a side project and not his main work.",
     ""
   );
   out.push("## Facts", "");
@@ -305,6 +364,51 @@ function vnListing(level: string): string[] {
   return out;
 }
 
+function tfListing(level: string): string[] {
+  const out: string[] = [];
+  const tf = getTf();
+  for (const c of TF_CHAPTERS) {
+    const pages = c.paths.map((path) => tf.byPath.get(path)).filter((x): x is KmPage => Boolean(x));
+    if (!pages.length) continue;
+    out.push(level + " " + c.title, "");
+    for (const page of pages) {
+      out.push("- [" + page.title + "](" + docMd(TF_BASE, page.path) + "): " + page.summary);
+    }
+    out.push("");
+  }
+  return out;
+}
+
+function rkListing(level: string): string[] {
+  const out: string[] = [];
+  const rk = getRk();
+  for (const c of RK_CHAPTERS) {
+    const pages = c.paths.map((path) => rk.byPath.get(path)).filter((x): x is KmPage => Boolean(x));
+    if (!pages.length) continue;
+    out.push(level + " " + c.title, "");
+    for (const page of pages) {
+      out.push("- [" + page.title + "](" + docMd(RK_BASE, page.path) + "): " + page.summary);
+    }
+    out.push("");
+  }
+  return out;
+}
+
+function raListing(level: string): string[] {
+  const out: string[] = [];
+  const ra = getRa();
+  for (const c of RA_CHAPTERS) {
+    const pages = c.paths.map((path) => ra.byPath.get(path)).filter((x): x is KmPage => Boolean(x));
+    if (!pages.length) continue;
+    out.push(level + " " + c.title, "");
+    for (const page of pages) {
+      out.push("- [" + page.title + "](" + docMd(RA_BASE, page.path) + "): " + page.summary);
+    }
+    out.push("");
+  }
+  return out;
+}
+
 /** The table of contents: every Markdown page, and how to ask for them. */
 export function indexMarkdown(): string {
   const out: string[] = ["# " + SITE.name + ": Markdown index", ""];
@@ -313,6 +417,7 @@ export function indexMarkdown(): string {
   out.push("- Add `.md` to the page address, for example `" + abs("/about.md") + "`.");
   out.push("- Or read it under `/md`, for example `" + abs("/md/about") + "`.");
   out.push("- Or ask for the normal address with the header `Accept: text/markdown`.");
+  out.push("- Search API: `" + abs("/docs/search?q=<query>&product=<optional>&k=8") + "` (index: `" + abs("/docs/search-index.json") + "`).");
   out.push("- All of it as one plain-text file: " + abs("/llms-full.txt") + ". A short summary: " + abs("/llms.txt") + ".", "");
   out.push("## Pages", "");
   out.push(
@@ -333,6 +438,12 @@ export function indexMarkdown(): string {
   out.push(...npListing("###"));
   out.push("## Vanshi documentation (" + getVn().pages.length + " pages)", "");
   out.push(...vnListing("###"));
+  out.push("## ThreadForge-MCP documentation (" + getTf().pages.length + " pages)", "");
+  out.push(...tfListing("###"));
+  out.push("## Rei-kun-Bot documentation (" + getRk().pages.length + " pages)", "");
+  out.push(...rkListing("###"));
+  out.push("## Niplex Research AI documentation (" + getRa().pages.length + " pages)", "");
+  out.push(...raListing("###"));
   return out.join("\n").trim() + "\n";
 }
 
@@ -502,6 +613,39 @@ export function mdPages(): MdPage[] {
       title: page.title + " (Vanshi)",
       kind: "docs",
       keywords: [page.title, ...page.keywords, "vanshi", "hinglish", "voice dictation"],
+      full: true
+    });
+  }
+  for (const page of getTf().pages) {
+    list.push({
+      path: tfUrl(page.path).slice(1),
+      canonical: tfUrl(page.path),
+      body: () => tfPageMarkdown(page),
+      title: page.title + " (ThreadForge-MCP)",
+      kind: "docs",
+      keywords: [page.title, ...page.keywords, "threadforge", "threadforge-mcp", "mcp"],
+      full: true
+    });
+  }
+  for (const page of getRk().pages) {
+    list.push({
+      path: rkUrl(page.path).slice(1),
+      canonical: rkUrl(page.path),
+      body: () => rkPageMarkdown(page),
+      title: page.title + " (Rei-kun-Bot)",
+      kind: "docs",
+      keywords: [page.title, ...page.keywords, "rei-kun", "rei-kun-bot", "discord bot"],
+      full: true
+    });
+  }
+  for (const page of getRa().pages) {
+    list.push({
+      path: raUrl(page.path).slice(1),
+      canonical: raUrl(page.path),
+      body: () => raPageMarkdown(page),
+      title: page.title + " (Niplex Research AI)",
+      kind: "docs",
+      keywords: [page.title, ...page.keywords, "niplex research ai", "obsidian", "plugin"],
       full: true
     });
   }

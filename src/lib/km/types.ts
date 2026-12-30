@@ -12,6 +12,7 @@ export type Block =
   | { t: "cards"; items: { title: string; summary: string; path: string; tag?: string }[] }
   | { t: "entries"; items: { anchor: string; title: string; body: string; meta?: string }[] }
   | { t: "note"; text: string }
+  | { t: "callout"; tone: "info" | "warning" | "tip" | "standalone" | "bridge"; title?: string; text: string }
   | { t: "refs"; label: string; ids: string[] }
   | { t: "links"; label: string; items: { title: string; path: string }[] };
 
