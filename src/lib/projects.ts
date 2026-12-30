@@ -150,62 +150,6 @@ export const projects: Project[] = [
     docsBase: "/projects/niplex-harness"
   },
   {
-    slug: "niplex-mcp",
-    name: "NiPlex-MCP",
-    tier: "core",
-    visibility: "private",
-    status: "Private · Production",
-    tagline: "One MCP connection that gives an AI agent 73 tools.",
-    summary:
-      "A production Model Context Protocol server. Any MCP-capable AI client connects once and gets repository work, cloud sandboxes, remote file operations, web and YouTube search, Gemini analysis and persistent chat threads. The source is private; this page describes what it does.",
-    tags: ["Python", "FastMCP", "MCP", "Sandboxes", "GitHub"],
-    stats: [
-      { label: "Tools", value: "73" },
-      { label: "Auth", value: "Fail-secure API key" },
-      { label: "Dispatch", value: "Allow-listed" },
-      { label: "Source", value: "Private" }
-    ],
-    groups: [
-      {
-        title: "73 tools in seven groups",
-        items: [
-          "GitHub, 38 tools: repositories, files, branches, commits, issues, pull requests, CI status and code search.",
-          "ThreadForge chat, 12 tools: persistent multi-model threads and shared artifacts, optionally proxied from ThreadForge-MCP.",
-          "Remote files, 8 tools: list, read, write, rename, search and delete files on a remote host over SFTP.",
-          "Web and video, 5 tools: web search with fallbacks, page reading, and YouTube search, details and stats.",
-          "Sandboxes, 4 tools: run code in two cloud sandboxes through one interface.",
-          "Gemini, 2 tools: ask Gemini, or analyse a YouTube video straight from its URL.",
-          "Utilities, 4 tools: keyword help across all tools, installed versions, recent errors and a helper."
-        ]
-      },
-      {
-        title: "Security posture",
-        items: [
-          "Fails closed: if no API key is configured, the whole server answers 503 instead of running open.",
-          "Every call goes through an explicit allow-list. Unknown tool names never reach implementation code.",
-          "There is no email-sending tool and no auto-merge. Nothing is destructive by default.",
-          "Each domain is its own manager class, so one tool group cannot leak into another."
-        ]
-      }
-    ],
-    stepsTitle: "How a request flows",
-    steps: [
-      { title: "Connect", body: "An MCP client such as Claude connects to the server endpoint with an API key." },
-      { title: "Check", body: "Requests without a valid key are rejected before any tool runs." },
-      { title: "Dispatch", body: "The tool name is matched against the allow-list and handed to its manager." },
-      { title: "Act", body: "The manager calls GitHub, a sandbox, a remote host, a search backend or Gemini." },
-      { title: "Return", body: "The result goes back to the agent as a normal MCP tool response." }
-    ],
-    setup: [],
-    boundaries: [
-      "The repository is private. It is not open source and is not available to install.",
-      "Security details are reported by the owner. They are not an independent audit.",
-      "Staged tools for other providers exist in the codebase but are not exposed."
-    ],
-    links: [{ label: "ThreadForge-MCP (optional bridge)", href: "https://github.com/Aj-Niplex/ThreadForge-MCP" }],
-    appCategory: "DeveloperApplication"
-  },
-  {
     slug: "niplex-play",
     name: "NiPlex Play",
     tier: "core",
@@ -389,7 +333,7 @@ export const projects: Project[] = [
     status: "Public · v0.1.8 · Prototype",
     tagline: "Chat threads that remember, served over MCP.",
     summary:
-      "A standalone Gemini-powered MCP chat server (v0.1.8, single server.py entrypoint). Pass a thread ID and the conversation continues with its full GitHub-backed history and synchronous inline context compression, so any MCP client gets a persistent chat partner over stdio or streamable-http. Optionally proxied by NiPlex-MCP. No LICENSE file is currently present in the repository.",
+      "A standalone Gemini-powered MCP chat server (v0.1.8, single server.py entrypoint). Pass a thread ID and the conversation continues with its full GitHub-backed history and synchronous inline context compression, so any MCP client gets a persistent chat partner over stdio or streamable-http. No LICENSE file is currently present in the repository.",
     tags: ["Python", "FastMCP", "Gemini", "MCP"],
     stats: [
       { label: "Tools", value: "12 @mcp.tool() functions" },
@@ -410,15 +354,14 @@ export const projects: Project[] = [
         title: "Memory & storage",
         items: [
           "maybe_compress(thread) runs synchronously inline inside chat() (max_messages=30, keeping last 12) so long threads stay within context limits.",
-          "Persists metadata.json, messages.json and best-effort conversation.md to GitHub via REST API (no runtime dependency on NiPlex-MCP).",
+          "Persists metadata.json, messages.json and best-effort conversation.md to GitHub via REST API (zero external dependencies).",
           "Shared artifacts (notes, decisions, snippets) can be saved, listed, read, updated and deleted."
         ]
       },
       {
-        title: "Transports & optional bridge",
+        title: "Transports & testing",
         items: [
           "100% standalone over stdio (default) or streamable-http via MCP_TRANSPORT.",
-          "Optional bridge: NiPlex-MCP can proxy all 12 ThreadForge-MCP tools behind one connection.",
           "Local testing with the MCP Inspector: uv run mcp dev server.py."
         ]
       }
@@ -693,7 +636,7 @@ export function buildAssistantContext() {
     lines.push(p.name + " (" + p.status + "): " + p.tagline + " " + p.summary);
   }
   lines.push(
-    "Never claim unfinished features are production-ready. NiPlex-MCP and the current NiPlex-Harness are private: describe what they do, but not their source code, hosting or infrastructure. Do not reveal private repositories, credentials, personal data or internal notes. If asked about private work, say the portfolio only documents public-facing information. Do not share or guess personal details such as age, school or contact information."
+    "Never claim unfinished features are production-ready. The current NiPlex-Harness is private: describe what it does, but not its source code, hosting or infrastructure. Do not reveal private repositories, credentials, personal data or internal notes. If asked about private work, say the portfolio only documents public-facing information. Do not share or guess personal details such as age, school or contact information."
   );
   return lines.join(" ");
 }

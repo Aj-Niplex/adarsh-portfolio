@@ -24,7 +24,6 @@ export function generateStaticParams() {
 
 const SEARCH_TITLE: Record<string, string> = {
   "niplex-harness": "NiPlex-Harness: AI agent for Discord and Telegram",
-  "niplex-mcp": "NiPlex-MCP: one MCP server with 73 tools",
   "niplex-play": "NiPlex Play: AMOLED-first study YouTube client & AI tutor",
   vanshi: "Vanshi: self-hosted Android Hinglish voice dictation",
   "threadforge-mcp": "ThreadForge-MCP: 12-tool GitHub-backed Gemini MCP server",

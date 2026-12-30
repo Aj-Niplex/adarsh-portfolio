@@ -7,7 +7,7 @@ import { pageMeta } from "@/lib/meta";
 export const metadata: Metadata = {
   ...pageMeta({
     title: "Newsletter",
-    description: "Product updates about NiPlex-Harness, NiPlex-MCP, NiPlex Play, Vanshi, ThreadForge-MCP, Rei-kun-Bot and Niplex Research AI.",
+    description: "Product updates about NiPlex-Harness, NiPlex Play, Vanshi, ThreadForge-MCP, Rei-kun-Bot and Niplex Research AI.",
     path: "/newsletter"
   }),
   robots: { index: false, follow: true }
@@ -21,7 +21,7 @@ export default function NewsletterPage() {
         <span className="pill pill-accent"><DooIcon name="envelope-default" size={13} aria-hidden /> Rare dispatches</span>
       </div>
       <h1>Newsletter</h1>
-      <p className="lead">Updates on NiPlex-Harness, NiPlex-MCP, NiPlex Play, Vanshi, ThreadForge-MCP, Rei-kun-Bot and Niplex Research AI. No account needed, just an email address.</p>
+      <p className="lead">Updates on NiPlex-Harness, NiPlex Play, Vanshi, ThreadForge-MCP, Rei-kun-Bot and Niplex Research AI. No account needed, just an email address.</p>
       <div className="signup-card">
         <NewsletterForm tone="page" />
         <ul className="signup-points">

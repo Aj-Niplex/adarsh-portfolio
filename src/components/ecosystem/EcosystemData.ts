@@ -50,22 +50,6 @@ export const ECOSYSTEM_NODES: EcosystemNode[] = [
     externalOptions: ["Gemini / OpenRouter / OpenAI-compatible", "Discord or Telegram bot", "Optional GitHub tools"]
   },
   {
-    id: "niplex-mcp",
-    slug: "niplex-mcp",
-    name: "NiPlex-MCP",
-    short: "MCP",
-    code: "MC",
-    category: "MCP",
-    visibility: "private",
-    status: "Private · Active",
-    license: "Private source",
-    accent: "indigo",
-    pos: [0.05, 0.62, -0.18],
-    summary: "Model Context Protocol server exposing 73 tools behind allow-listed dispatch and key access.",
-    soloGuarantee: "Serves any MCP-capable client independently — no Harness required.",
-    externalOptions: ["Any MCP client", "Key-based access", "Allow-listed dispatch"]
-  },
-  {
     id: "threadforge-mcp",
     slug: "threadforge-mcp",
     name: "ThreadForge-MCP",
@@ -80,7 +64,7 @@ export const ECOSYSTEM_NODES: EcosystemNode[] = [
     accent: "indigo",
     pos: [1.15, 0.32, 0.28],
     summary: "Standalone Gemini MCP server with 12 tools for threaded chats and GitHub-backed artifacts.",
-    soloGuarantee: "Runs directly over stdio or streamable-http using the GitHub REST API — zero NiPlex-MCP dependency.",
+    soloGuarantee: "Runs directly over stdio or streamable-http using the GitHub REST API — zero external NiPlex dependencies.",
     externalOptions: ["GEMINI_API_KEY (google-genai)", "GitHub REST storage repo", "MCP Inspector / Horizon Prefect"]
   },
   {
@@ -159,24 +143,7 @@ export const ECOSYSTEM_NODES: EcosystemNode[] = [
  * ONLY genuine optional bridges verified in repo audits.
  * Every node still runs completely standalone when these bridges are OFF.
  */
-export const ECOSYSTEM_BRIDGES: EcosystemBridge[] = [
-  {
-    id: "harness-to-mcp",
-    from: "niplex-harness",
-    to: "niplex-mcp",
-    label: "Optional MCP tool bridge",
-    kind: "optional",
-    detail: "Private NiPlex-Harness can optionally attach to private NiPlex-MCP over MCP; both also run solo."
-  },
-  {
-    id: "threadforge-to-mcp",
-    from: "threadforge-mcp",
-    to: "niplex-mcp",
-    label: "Optional 12-tool proxy",
-    kind: "optional",
-    detail: "NiPlex-MCP optionally proxies all 12 ThreadForge-MCP tools; ThreadForge runs standalone on stdio/HTTP."
-  }
-];
+export const ECOSYSTEM_BRIDGES: EcosystemBridge[] = [];
 
 export function bridgesForNode(nodeId: string): EcosystemBridge[] {
   return ECOSYSTEM_BRIDGES.filter((b) => b.from === nodeId || b.to === nodeId);

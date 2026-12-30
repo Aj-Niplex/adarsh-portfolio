@@ -10,7 +10,7 @@ import { SITE } from "@/lib/site";
 export const metadata: Metadata = pageMeta({
   title: "Projects",
   description:
-    "NiPlex-Harness, NiPlex-MCP, NiPlex Play, Vanshi, ThreadForge-MCP, Rei-kun-Bot and Niplex Research AI by Adarsh Jaiswal (AJ NiPlex).",
+    "NiPlex-Harness, NiPlex Play, Vanshi, ThreadForge-MCP, Rei-kun-Bot and Niplex Research AI by Adarsh Jaiswal (AJ NiPlex).",
   path: "/projects"
 });
 

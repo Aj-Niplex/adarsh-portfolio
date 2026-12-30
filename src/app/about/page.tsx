@@ -51,13 +51,13 @@ export default function AboutPage() {
       <div className="layout-2">
         <div className="prose">
           <p>
-            <strong>What I build.</strong> I focus on backend systems and practical tools you can run from the apps you already use. <strong>NiPlex-Harness</strong> (also called Kaizen Manas) is a private single-owner Python agent run from Discord or Telegram with 61 tools, sandboxed execution, and explicit approval buttons. <strong>NiPlex-MCP</strong> puts 73 tools behind allow-listed Model Context Protocol dispatch.
+            <strong>What I build.</strong> I focus on backend systems and practical tools you can run from the apps you already use. <strong>NiPlex-Harness</strong> (also called Kaizen Manas) is a private single-owner Python agent run from Discord or Telegram with 61 tools, sandboxed execution, and explicit approval buttons.
           </p>
           <p>
             <strong>Apps and standalone public tools.</strong> Alongside the core systems, I build <strong>NiPlex Play</strong> (an AMOLED-first study YouTube web client with Guest Mode and Ishani AI), <strong>Vanshi</strong> (a private Alpha Android Hinglish voice-dictation app), <strong>ThreadForge-MCP</strong> (a standalone Gemini MCP server with 12 tools), <strong>Rei-kun-Bot</strong> (a Discord bot with 37 commands and OpenRouter fallback), and <strong>Niplex Research AI</strong> (a mobile-first Obsidian plugin).
           </p>
           <p>
-            <strong>Zero forced lock-in.</strong> Every active project runs completely standalone. Bridges — such as optional MCP proxying between NiPlex-MCP and ThreadForge-MCP — are strictly opt-in.
+            <strong>Zero forced lock-in.</strong> Every active project runs completely standalone with no required cross-repo dependencies.
           </p>
           <p>
             <strong>Public and private.</strong> This site documents public repositories and high-level descriptions of private systems. Credentials, private source code, and personal data are never published. OpenDots is a public fork of CopilotKit&apos;s project and is labeled as such.

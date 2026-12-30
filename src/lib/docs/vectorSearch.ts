@@ -254,7 +254,6 @@ export function getFeaturedPages(product?: string, limit = 8): SearchResult[] {
       (!product || d.chunk.product === product) &&
       (d.chunk.url.endsWith("/overview") ||
         d.chunk.url.endsWith("/about") ||
-        d.chunk.url === "/projects/niplex-mcp" ||
         d.chunk.url === "/projects")
   );
   for (const d of candidates) {

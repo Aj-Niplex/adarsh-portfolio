@@ -122,7 +122,6 @@ export default async function ThreadForgeDocRoute({
           { label: "Public" },
           { label: "Prototype v0.1.8" },
           { label: "Standalone", tone: "standalone" },
-          { label: "Optional NiPlex-MCP bridge", tone: "bridge" },
           { label: "No LICENSE yet", tone: "warning" }
         ]}
         standalone

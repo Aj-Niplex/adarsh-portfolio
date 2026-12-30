@@ -324,8 +324,8 @@ function buildPortfolioChunks(): { chunks: DocChunk[]; catalog: SearchCatalogIte
     keywords: ["projects", "directory", "catalog"]
   });
 
-  // Single-page portfolio projects without multi-chapter hubs (NiPlex-MCP, NiPlex Harness site)
-  for (const slug of ["niplex-mcp", "niplex-harness-site"]) {
+  // Single-page portfolio project without multi-chapter hub (NiPlex Harness site)
+  for (const slug of ["niplex-harness-site"]) {
     const p = getProject(slug);
     if (!p) continue;
     const url = `/projects/${p.slug}`;

@@ -37,13 +37,7 @@ export const TF_PAGES: KmPage[] = [
         t: "callout",
         tone: "standalone",
         title: "Works 100% standalone",
-        text: "ThreadForge-MCP calls the GitHub REST API directly with `httpx` and runs on its own over `stdio` or `streamable-http` (such as Horizon Prefect). It has **zero runtime dependency** on NiPlex-MCP or any other repository."
-      },
-      {
-        t: "callout",
-        tone: "bridge",
-        title: "Optional NiPlex-MCP proxy bridge",
-        text: "If you already run a larger gateway, **NiPlex-MCP** can optionally proxy all **12** ThreadForge tools so clients with a single-connector limit (like Claude Desktop or Claude.ai) can reach persistent threads without adding a second MCP connection."
+        text: "ThreadForge-MCP calls the GitHub REST API directly with `httpx` and runs on its own over `stdio` or `streamable-http` (such as Horizon Prefect). It has **zero runtime dependency** on any other repository."
       },
       {
         t: "callout",
@@ -186,7 +180,7 @@ export const TF_PAGES: KmPage[] = [
         t: "callout",
         tone: "info",
         title: "Count verified against `server.py`",
-        text: "There are **12** `@mcp.tool()` definitions in `server.py` (matching NiPlex-MCP's 12-tool proxy count). The three diagnostic tools (`test_models`, `list_models`, `health`) were added without updating the repository README table."
+        text: "There are **12** `@mcp.tool()` definitions in `server.py`. The three diagnostic tools (`test_models`, `list_models`, `health`) were added without updating the repository README table."
       },
       { t: "h", text: "Summary table" },
       {

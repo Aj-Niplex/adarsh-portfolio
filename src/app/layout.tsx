@@ -49,7 +49,6 @@ export const metadata: Metadata = {
     "Aj-Niplex",
     "NiPlex",
     "NiPlex-Harness",
-    "NiPlex-MCP",
     "NiPlex Play",
     "Vanshi",
     "ThreadForge-MCP",
@@ -115,7 +114,7 @@ const identity = {
       image: `${SITE.url}/logos/adarsh-mark.jpeg`,
       jobTitle: "AI agent and MCP developer",
       description:
-        "Independent developer in India who builds AI agent systems and Model Context Protocol (MCP) servers, including NiPlex-Harness and NiPlex-MCP.",
+        "Independent developer in India who builds AI agent systems and Model Context Protocol (MCP) servers, including NiPlex-Harness, NiPlex Play, Vanshi, and ThreadForge-MCP.",
       brand: {
         "@type": "Brand",
         name: SITE.brand,

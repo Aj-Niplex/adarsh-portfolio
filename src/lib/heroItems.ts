@@ -29,21 +29,5 @@ export function heroItems(): HeroItem[] {
     logo: p.logo
   }));
 
-  // The tool groups inside NiPlex-MCP, read from its "N tools in seven groups" list.
-  const mcp = projects.find((p) => p.slug === "niplex-mcp");
-  const groups = mcp?.groups[0]?.items ?? [];
-  for (const line of groups) {
-    const match = GROUP.exec(line);
-    if (!match || !mcp) continue;
-    items.push({
-      id: "mcp-" + match[1].toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-      kicker: "NiPlex-MCP",
-      title: match[1],
-      text: sentence(match[3]),
-      href: "/projects/" + mcp.slug,
-      count: match[2],
-      countLabel: Number(match[2]) === 1 ? "tool" : "tools"
-    });
-  }
   return items;
 }

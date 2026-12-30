@@ -13,7 +13,7 @@ export function FooterNews() {
       <div className="footer-news-copy">
         <h2 id="footer-news-title">Product updates and releases</h2>
         <p>
-          Updates from NiPlex-Harness, NiPlex-MCP, NiPlex Play, Vanshi, ThreadForge-MCP, Rei-kun-Bot, and Niplex Research AI.{" "}
+          Updates from NiPlex-Harness, NiPlex Play, Vanshi, ThreadForge-MCP, Rei-kun-Bot, and Niplex Research AI.{" "}
           <Link href="/newsletter">More about it</Link>.
         </p>
       </div>

@@ -41,8 +41,6 @@ function iconForProject(slug: string): DooIconName {
   switch (slug) {
     case "niplex-harness":
       return "bot";
-    case "niplex-mcp":
-      return "plugin-addon-puzzle";
     case "niplex-play":
       return "play-circle";
     case "vanshi":

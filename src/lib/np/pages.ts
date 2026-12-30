@@ -42,7 +42,7 @@ export const NP_PAGES: KmPage[] = [
         t: "callout",
         tone: "standalone",
         title: "100% standalone — zero NiPlex ecosystem lock-in",
-        text: "Open Guest Mode (`guest-local`) and watch immediately with zero login, zero `.env` variables, zero database and zero AI keys. All unauthenticated sync endpoints return `200 OK` with `storage: \"browser-fallback\"` (no 401 noise). NiPlex Play has **no dependency** on `NiPlex-Harness`, `NiPlex-MCP`, `Vanshi`, `ThreadForge-MCP`, `Rei-kun-Bot` or `Niplex Research AI`. External integrations (BYOK AI, BYO Supabase, Google OAuth, self-hosted Piped, Android RVX intent) are strictly optional."
+        text: "Open Guest Mode (`guest-local`) and watch immediately with zero login, zero `.env` variables, zero database and zero AI keys. All unauthenticated sync endpoints return `200 OK` with `storage: \"browser-fallback\"` (no 401 noise). NiPlex Play has **no dependency** on `NiPlex-Harness`, `Vanshi`, `ThreadForge-MCP`, `Rei-kun-Bot` or `Niplex Research AI`. External integrations (BYOK AI, BYO Supabase, Google OAuth, self-hosted Piped, Android RVX intent) are strictly optional."
       },
       { t: "h", text: "What it is built for" },
       {

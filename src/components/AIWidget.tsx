@@ -60,12 +60,12 @@ function readWithin(read: Promise<ReadableStreamReadResult<Uint8Array>>, ms: num
 }
 
 const GREETING =
-  "Ask me about the projects: NiPlex-Harness, NiPlex-MCP, NiPlex Play, Vanshi, ThreadForge-MCP, Rei-kun-Bot, or Niplex Research AI. I read the site's docs before I answer, and you can watch each step.";
+  "Ask me about the projects: NiPlex-Harness, NiPlex Play, Vanshi, ThreadForge-MCP, Rei-kun-Bot, or Niplex Research AI. I read the site's docs before I answer, and you can watch each step.";
 
 const SUGGESTIONS = [
   "What does NiPlex Play v1.3.1 do?",
   "How does NiPlex-Harness keep code safe?",
-  "How is NiPlex-MCP structured?",
+  "How does ThreadForge-MCP work?",
   "How does Vanshi handle Hinglish dictation?",
   "Compare ThreadForge-MCP, Rei-kun-Bot & Niplex Research AI",
   "Which projects work standalone vs connected?"

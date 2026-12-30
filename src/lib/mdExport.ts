@@ -293,7 +293,7 @@ export function aboutMarkdown(): string {
 export function homeMarkdown(): string {
   const out: string[] = ["# " + SITE.name + " (" + SITE.alias + ")", "", "> " + META_DESCRIPTION, "", "Page: " + abs("/"), ""];
   out.push(
-    "Adarsh Jaiswal, also written AJ NiPlex or Aj-Niplex, is an independent developer in India. Every project works standalone with zero forced ecosystem lock-in; optional bridges (such as NiPlex-MCP proxying ThreadForge-MCP) are opt-in. His main work is NiPlex-Harness (also called Kaizen Manas, private Python source), a personal AI agent controlled from Discord or Telegram with 61 tools and approval buttons, NiPlex-MCP (private), a Model Context Protocol server with 73 tools, NiPlex Play (live v1.3.1, source-available v1.0), an AMOLED-first study YouTube web client with a BYOK AI tutor, and Vanshi (private Alpha v0.1, planned Apache 2.0), a self-hosted Android Hinglish voice-dictation assistant. His Obsidian plugin, Niplex Research AI (v0.1.23, MIT), is a side project and not his main work.",
+    "Adarsh Jaiswal, also written AJ NiPlex or Aj-Niplex, is an independent developer in India. Every project works standalone with zero forced ecosystem lock-in. His main work is NiPlex-Harness (also called Kaizen Manas, private Python source), a personal AI agent controlled from Discord or Telegram with 61 tools and approval buttons, NiPlex Play (live v1.3.1, source-available v1.0), an AMOLED-first study YouTube web client with a BYOK AI tutor, and Vanshi (private Alpha v0.1, planned Apache 2.0), a self-hosted Android Hinglish voice-dictation assistant. His Obsidian plugin, Niplex Research AI (v0.1.23, MIT), is a side project and not his main work.",
     ""
   );
   out.push("## Facts", "");

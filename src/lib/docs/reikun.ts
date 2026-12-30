@@ -36,7 +36,7 @@ export const RK_PAGES: KmPage[] = [
         t: "callout",
         tone: "standalone",
         title: "100% standalone Discord bot",
-        text: "Rei-kun-Bot talks directly to **Discord** and **OpenRouter** (plus optional SMTP/SendGrid for error reports). It has **zero dependency** on NiPlex-MCP, ThreadForge-MCP, or any other NiPlex repository."
+        text: "Rei-kun-Bot talks directly to **Discord** and **OpenRouter** (plus optional SMTP/SendGrid for error reports). It has **zero dependency** on ThreadForge-MCP or any other NiPlex repository."
       },
       {
         t: "callout",
